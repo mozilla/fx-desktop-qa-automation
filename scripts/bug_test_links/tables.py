@@ -29,11 +29,7 @@ def bug_row(bug: dict, ingested_at: str) -> dict:
         "priority": bug.get("priority"),
         "keywords": bug["keywords"],
         "regressed_by": bug.get("regressed_by") or [],
-        "firefox_status": [
-            {"version": key.removeprefix("cf_status_firefox"), "status": value}
-            for key, value in bug.items()
-            if key.startswith("cf_status_firefox") and value not in (None, "---")
-        ],
+        "firefox_status": bug["firefox_status"],
         "is_intermittent": is_intermittent(bug),
         "desktop_failure_count": bug.get("desktop_failure_count"),
         "desktop_failure_platforms": bug.get("desktop_failure_platforms", []),

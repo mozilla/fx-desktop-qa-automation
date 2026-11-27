@@ -4,13 +4,15 @@ Finds the desktop Firefox bugs filed since a start date, works out which tests f
 them, and scores each test's **Test Yield**. Results go to BigQuery dataset `fx_qa_ci`.
 
 ```
-Bugzilla ───┐
+Bugzilla* ──┐
 Treeherder ─┼─► bug_test_links_to_bq.py ─► bugzilla_bugs, bug_test_links,
 TestRail ───┤                                testrail_executions
 tests/ ─────┘                                         │
                                                       ▼
 fx_qa_ci.test_results ───────────────► test_yield_to_bq.py ─► test_yield
 ```
+
+\* Bugzilla is read from BigQuery, `moz-fx-data-shared-prod.bugzilla_metrics`.
 
 1. **Collect** ([`bug_test_links_to_bq.py`](../bug_test_links_to_bq.py) and this
    folder) reads the sources and writes bugs, bug–test links and TestRail executions.
@@ -38,8 +40,14 @@ Runs never overlap; a new one waits.
 | `weights` | from `yield_config.toml` | e.g. `U=0.3,F=0.2,S=0.3,R=0.2`; positive, summing to 1 |
 
 The secrets are `GC_CREDENTIAL_STABILITY`, `BQ_PROJECT` and, for collect only,
-`TESTRAIL_BASE_URL`, `TESTRAIL_USERNAME` and `TESTRAIL_API_KEY`. Bugzilla and
-Treeherder are read anonymously, so only public bugs are seen.
+`TESTRAIL_BASE_URL`, `TESTRAIL_USERNAME` and `TESTRAIL_API_KEY`. The service account
+in `GC_CREDENTIAL_STABILITY` needs BigQuery Data Viewer on
+`moz-fx-data-shared-prod.bugzilla_metrics`. Treeherder is read anonymously.
+
+That dataset is confidential, but only public bugs are read. Its tables are daily
+snapshots a day behind Bugzilla. Two columns don't mean what their names say:
+`bugs.is_public` is `true` for bugs in a security group, so a public bug is one with no
+`group`; and in `bug_regressions`, `regresses_id` is the bug that caused `bug_id`.
 
 Locally, set the same variables plus `BQ_DATASET` and `SINCE_DATE`, then run
 `uv run python -m scripts.bug_test_links_to_bq` or `-m scripts.test_yield_to_bq`.
@@ -92,7 +100,8 @@ Both modes write rows to `staging_*` tables, then apply them in one BigQuery
 transaction (`tables.merge_sql()`). If the merge fails, nothing changes. Running the
 same merge twice leaves the tables unchanged.
 
-- **Incremental** fetches bugs created or changed since the last load, newer TestRail
+- **Incremental** fetches bugs created or changed since 3 days before the last load
+  (the snapshot lags by a day), newer TestRail
   results, and any unchanged bug a new result points at. Re-fetched bugs get fresh
   summary links; a bug now out of scope loses its row and all its links.
 - **Full** empties the tables first. It runs by itself only when there's no earlier

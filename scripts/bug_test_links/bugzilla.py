@@ -1,21 +1,14 @@
-"""Find in-scope Bugzilla bugs, and confirm Unspecified ones on Treeherder."""
+"""Find in-scope Bugzilla bugs in BigQuery, and confirm Unspecified ones on Treeherder."""
 
 import logging
-import os
 from collections import Counter
-from datetime import date
+from datetime import date, datetime, timedelta
 
 from scripts.bug_test_links.common import SINCE_DATE, get_json
 
 BUGZILLA_URL = "https://bugzilla.mozilla.org"
 TREEHERDER_URL = "https://treeherder.mozilla.org/api/failuresbybug/"
-# Each query is one way a bug can be in scope; Unspecified bugs are kept only
-# if Treeherder shows them failing on desktop.
-SCOPE_QUERIES = [
-    {"platform": "Desktop"},
-    {"product": "Firefox", "platform": "All"},
-    {"platform": "Unspecified", "keywords": "intermittent-failure"},
-]
+BUGZILLA_DATASET = "moz-fx-data-shared-prod.bugzilla_metrics"
 # Mozilla QA bugs are about fixing a STARfox test, not bugs a test found.
 EXCLUDED_PRODUCTS = {"Mozilla QA"}
 DESKTOP_OS = {"macOS", "Linux", "Unspecified", "All"}
@@ -23,84 +16,108 @@ DESKTOP_TREEHERDER_PLATFORMS = ("linux", "windows", "macosx")
 # Trees that only carry landed Firefox code, plus any mozilla-esr* tree. A failure
 # on try or a project branch may come from the unreviewed patch being tested.
 FIREFOX_TREES = {"autoland", "mozilla-central", "mozilla-beta", "mozilla-release"}
-BUG_FIELDS = [
-    "id",
-    "summary",
-    "product",
-    "component",
-    "platform",
-    "op_sys",
-    "status",
-    "resolution",
-    "type",
-    "severity",
-    "priority",
-    "keywords",
-    "regressed_by",
-    "groups",
-    "creation_time",
-    "last_change_time",
-    # Bugzilla ignores fields that don't exist yet.
-    *(f"cf_status_firefox{version}" for version in range(140, 200)),
-]
-# Bugzilla's gateway times out on 500-bug pages with every cf_status field.
-BUGZILLA_PAGE = 200
+# The tables are daily snapshots a day behind, so a bug changed just before the
+# last load may have missed its snapshot. Fetching a bug again is harmless.
+SNAPSHOT_MARGIN = timedelta(days=3)
+
+# Public bugs from the latest snapshot, shaped like Bugzilla REST bugs. {where}
+# picks the bugs. is_public is inverted in this dataset: public bugs have no group
+# and is_public = false.
+BUGS_SQL = r"""
+WITH
+bugs AS (
+  SELECT * FROM `{dataset}.bugs`
+  WHERE snapshot_date = (SELECT MAX(snapshot_date) FROM `{dataset}.bugs`)
+    AND `group` IS NULL AND NOT is_public
+    AND {where}
+),
+keywords AS (
+  SELECT bug_id, ARRAY_AGG(keyword ORDER BY keyword) AS keywords
+  FROM `{dataset}.keywords`
+  WHERE snapshot_date = (SELECT MAX(snapshot_date) FROM `{dataset}.keywords`)
+    AND bug_id IN (SELECT id FROM bugs)
+  GROUP BY bug_id
+),
+regressions AS (
+  -- regresses_id is the bug that caused bug_id.
+  SELECT bug_id, ARRAY_AGG(regresses_id ORDER BY regresses_id) AS regressed_by
+  FROM `{dataset}.bug_regressions`
+  WHERE snapshot_date = (SELECT MAX(snapshot_date) FROM `{dataset}.bug_regressions`)
+    AND bug_id IN (SELECT id FROM bugs)
+  GROUP BY bug_id
+),
+firefox_status AS (
+  SELECT bug_id,
+         ARRAY_AGG(STRUCT(REGEXP_EXTRACT(name, r'(\d+)$') AS version, value AS status)
+                   ORDER BY name) AS firefox_status
+  FROM `{dataset}.tracking_flags`
+  WHERE snapshot_date = (SELECT MAX(snapshot_date) FROM `{dataset}.tracking_flags`)
+    AND REGEXP_CONTAINS(name, r'^cf_status_firefox\d+$')
+    AND value != '---'
+    AND bug_id IN (SELECT id FROM bugs)
+  GROUP BY bug_id
+)
+SELECT b.id, b.summary, b.product, b.component, b.platform, b.op_sys, b.status,
+       b.resolution, b.type, b.severity, b.priority,
+       IFNULL(k.keywords, []) AS keywords,
+       IFNULL(r.regressed_by, []) AS regressed_by,
+       IFNULL(f.firefox_status, []) AS firefox_status,
+       FORMAT_TIMESTAMP('%Y-%m-%dT%H:%M:%SZ', b.creation_ts) AS creation_time,
+       FORMAT_TIMESTAMP('%Y-%m-%dT%H:%M:%SZ', b.updated_ts) AS last_change_time
+FROM bugs b
+LEFT JOIN keywords k ON k.bug_id = b.id
+LEFT JOIN regressions r ON r.bug_id = b.id
+LEFT JOIN firefox_status f ON f.bug_id = b.id
+"""
 
 
-def bugzilla_params() -> dict:
-    params = {"include_fields": ",".join(BUG_FIELDS)}
-    if os.environ.get("BUGZILLA_API_KEY"):
-        params["api_key"] = os.environ["BUGZILLA_API_KEY"]
-    return params
+def query_bugs(client, where: str, parameters: list) -> dict[int, dict]:
+    """Run BUGS_SQL with the given filter and return its bugs by ID."""
+    from google.cloud import bigquery
+
+    job = client.query(
+        BUGS_SQL.format(dataset=BUGZILLA_DATASET, where=where),
+        job_config=bigquery.QueryJobConfig(query_parameters=parameters),
+    )
+    return {row["id"]: dict(row) for row in job.result()}
 
 
-def search_bugs(changed_since: str | None = None) -> dict[int, dict]:
-    """Return every bug created since SINCE_DATE (and, if given, changed since
-    changed_since) matched by a scope query, in scope or not."""
-    params = bugzilla_params() | {
-        "creation_time": SINCE_DATE,
-        "order": "bug_id",
-        "limit": BUGZILLA_PAGE,
-    }
+def search_bugs(client, changed_since: datetime | None = None) -> dict[int, dict]:
+    """Return every public bug created since SINCE_DATE (and, if given, changed
+    since changed_since), in scope or not."""
+    from google.cloud import bigquery
+
+    where = "creation_ts >= TIMESTAMP(@since)"
+    parameters = [bigquery.ScalarQueryParameter("since", "DATE", SINCE_DATE)]
     if changed_since:
-        params["last_change_time"] = changed_since
-
-    bugs = {}
-    for query in SCOPE_QUERIES:
-        offset = 0
-        while True:
-            page = get_json(
-                f"{BUGZILLA_URL}/rest/bug", params | query | {"offset": offset}
-            )["bugs"]
-            for bug in page:
-                bugs[bug["id"]] = bug
-            if len(page) < BUGZILLA_PAGE:
-                break
-            offset += BUGZILLA_PAGE
+        where += " AND updated_ts >= @changed_since"
+        parameters.append(
+            bigquery.ScalarQueryParameter(
+                "changed_since", "TIMESTAMP", changed_since - SNAPSHOT_MARGIN
+            )
+        )
+    bugs = query_bugs(client, where, parameters)
     logging.info("Bugzilla search returned %d bugs", len(bugs))
     return bugs
 
 
-def fetch_bugs(ids: set[int]) -> dict[int, dict]:
-    """Return the given bugs that are public, so visible to Bugzilla's API."""
-    ordered = sorted(ids)
-    bugs = {}
-    for start in range(0, len(ordered), 200):
-        batch = ",".join(map(str, ordered[start : start + 200]))
-        for bug in get_json(
-            f"{BUGZILLA_URL}/rest/bug", bugzilla_params() | {"id": batch}
-        )["bugs"]:
-            bugs[bug["id"]] = bug
-    return bugs
+def fetch_bugs(client, ids: set[int]) -> dict[int, dict]:
+    """Return the given bugs that are public."""
+    from google.cloud import bigquery
+
+    return query_bugs(
+        client,
+        "id IN UNNEST(@ids)",
+        [bigquery.ArrayQueryParameter("ids", "INT64", sorted(ids))],
+    )
 
 
 def in_scope(bug: dict) -> bool:
     """Apply the scope rules, except the Treeherder check on Unspecified bugs."""
     platform, product = bug["platform"], bug["product"]
-    # Security bugs are left out until including them is approved.
+    # Only public bugs are fetched; security bugs are left out until approved.
     return (
-        not bug.get("groups")
-        and bug["creation_time"] >= SINCE_DATE
+        bug["creation_time"] >= SINCE_DATE
         and product not in EXCLUDED_PRODUCTS
         and (bug["op_sys"].startswith("Windows") or bug["op_sys"] in DESKTOP_OS)
         and (
