@@ -1,21 +1,15 @@
-"""Find in-scope Bugzilla bugs in BigQuery, and confirm Unspecified ones on Treeherder."""
+"""Find in-scope Bugzilla bugs in BigQuery."""
 
 import logging
-from collections import Counter
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
 
-from scripts.bug_test_links.common import SINCE_DATE, get_json
+from scripts.bug_test_links.common import SINCE_DATE
 
 BUGZILLA_URL = "https://bugzilla.mozilla.org"
-TREEHERDER_URL = "https://treeherder.mozilla.org/api/failuresbybug/"
 BUGZILLA_DATASET = "moz-fx-data-shared-prod.bugzilla_metrics"
 # Mozilla QA bugs are about fixing a STARfox test, not bugs a test found.
 EXCLUDED_PRODUCTS = {"Mozilla QA"}
 DESKTOP_OS = {"macOS", "Linux", "Unspecified", "All"}
-DESKTOP_TREEHERDER_PLATFORMS = ("linux", "windows", "macosx")
-# Trees that only carry landed Firefox code, plus any mozilla-esr* tree. A failure
-# on try or a project branch may come from the unreviewed patch being tested.
-FIREFOX_TREES = {"autoland", "mozilla-central", "mozilla-beta", "mozilla-release"}
 # The tables are daily snapshots a day behind, so a bug changed just before the
 # last load may have missed its snapshot. Fetching a bug again is harmless.
 SNAPSHOT_MARGIN = timedelta(days=3)
@@ -113,18 +107,14 @@ def fetch_bugs(client, ids: set[int]) -> dict[int, dict]:
 
 
 def in_scope(bug: dict) -> bool:
-    """Apply the scope rules, except the Treeherder check on Unspecified bugs."""
+    """Return whether a bug is a desktop Firefox bug filed in the period."""
     platform, product = bug["platform"], bug["product"]
     # Only public bugs are fetched; security bugs are left out until approved.
     return (
         bug["creation_time"] >= SINCE_DATE
         and product not in EXCLUDED_PRODUCTS
         and (bug["op_sys"].startswith("Windows") or bug["op_sys"] in DESKTOP_OS)
-        and (
-            platform == "Desktop"
-            or (platform == "All" and product == "Firefox")
-            or (platform == "Unspecified" and is_intermittent(bug))
-        )
+        and (platform == "Desktop" or (platform == "All" and product == "Firefox"))
     )
 
 
@@ -132,58 +122,3 @@ def is_intermittent(bug: dict) -> bool:
     return "intermittent-failure" in bug["keywords"] or bug["summary"].startswith(
         ("Intermittent", "Perma")
     )
-
-
-def is_firefox_tree(tree: str) -> bool:
-    return tree in FIREFOX_TREES or tree.startswith("mozilla-esr")
-
-
-def desktop_failures(bug_id: int) -> Counter:
-    """Count Treeherder failures per desktop platform, on Firefox trees only."""
-    failures = get_json(
-        TREEHERDER_URL,
-        {
-            "bug": bug_id,
-            "startday": SINCE_DATE,
-            "endday": date.today().isoformat(),
-            "tree": "all",
-        },
-    )
-    return Counter(
-        failure["platform"]
-        for failure in failures
-        if failure["platform"].startswith(DESKTOP_TREEHERDER_PLATFORMS)
-        and is_firefox_tree(failure["tree"])
-    )
-
-
-def add_treeherder_failures(
-    bugs: dict[int, dict], earlier: dict[int, tuple[int, list[str]]] | None = None
-) -> dict[int, dict]:
-    """Add desktop failure counts to intermittents; drop Unspecified ones with none.
-
-    Parameters
-    ----------
-    bugs
-        Bugs by ID.
-    earlier
-        Stored (count, platforms) of bugs loaded before. Treeherder keeps only
-        about 120 days, so a stored count higher than today's is kept.
-    """
-    earlier = earlier or {}
-    intermittents = [bug for bug in bugs.values() if is_intermittent(bug)]
-    logging.info("Checking %d intermittent bugs on Treeherder", len(intermittents))
-    for bug in intermittents:
-        failures = desktop_failures(bug["id"])
-        count, platforms = sum(failures.values()), set(failures)
-        stored_count, stored_platforms = earlier.get(bug["id"], (0, []))
-        if stored_count > count:
-            count = stored_count
-            platforms |= set(stored_platforms)
-        bug["desktop_failure_count"] = count or None
-        bug["desktop_failure_platforms"] = sorted(platforms)
-    return {
-        bug_id: bug
-        for bug_id, bug in bugs.items()
-        if bug["platform"] != "Unspecified" or bug.get("desktop_failure_count")
-    }
