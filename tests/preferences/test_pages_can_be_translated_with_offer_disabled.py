@@ -52,6 +52,7 @@ def test_pages_can_be_translated_with_offer_disabled(
     """
     C3399162 - Pages can still be translated if 'Offer full page translation' is off.
     """
+    # Instantiate objects
     nav = Navigation(driver)
     translations_panel = TranslationsPanel(driver)
     translations_panel.allow_automatic_popup()
