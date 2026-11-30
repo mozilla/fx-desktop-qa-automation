@@ -44,18 +44,19 @@ def install_nightly_langpack(driver: Firefox, locale: str) -> None:
     response.raise_for_status()
     sha256 = hashlib.sha256(response.content).hexdigest()
     with driver.context(driver.CONTEXT_CHROME):
+        previous_timeout = driver.timeouts.script
         driver.set_script_timeout(60)
-        result = driver.execute_async_script(
-            _INSTALL_LANGPACK_JS, url, f"sha256:{sha256}"
-        )
+        try:
+            result = driver.execute_async_script(
+                _INSTALL_LANGPACK_JS, url, f"sha256:{sha256}"
+            )
+        finally:
+            driver.set_script_timeout(previous_timeout)
     assert not str(result).startswith("error"), f"Language pack install: {result}"
 
 
 def switch_locale_and_region(driver: Firefox, locale: str, region: str) -> None:
-    """
-    Install the `locale` language pack, request it, pin `browser.search.region`
-    to `region` and restart so both apply. Needs a Nightly build.
-    """
+    """Install `locale`'s language pack, pin `browser.search.region` to `region`, and restart."""
     install_nightly_langpack(driver, locale)
     with driver.context(driver.CONTEXT_CHROME):
         driver.execute_script(

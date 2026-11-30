@@ -175,16 +175,9 @@ def mock_server(mock_server_session: MockServer, opt_mock_mode: str, request):
 
 @pytest.fixture()
 def uk_user(driver, browser_name: str):
-    """
-    Make this Firefox a UK user: the en-GB language pack, and region GB that
-    detection can't change. Opt in with @pytest.mark.usefixtures("uk_user")
-    on a test that also overrides fxa_env to None.
-
-    Firefox restarts to apply the locale, which drops anything set on the
-    running session, so the fixture must run before active_smart_window and
-    stub_fxa_token (usefixtures runs it first). Nightly only: only Nightly
-    language packs are fetched.
-    """
+    """Make this Firefox a UK user: en-GB locale and GB region. Nightly only."""
+    # usefixtures runs this before active_smart_window and stub_fxa_token, so
+    # the restart doesn't drop their setup.
     if browser_name != "Nightly":
         pytest.skip("The en-GB language pack is only fetched for Nightly")
     switch_locale_and_region(driver, "en-GB", "GB")
