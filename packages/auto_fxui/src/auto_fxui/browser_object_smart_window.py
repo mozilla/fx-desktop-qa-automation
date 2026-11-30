@@ -1,4 +1,5 @@
 import logging
+from datetime import datetime
 from typing import Literal
 
 from selenium.common.exceptions import TimeoutException
@@ -123,6 +124,23 @@ class SmartWindow(BasePage):
             );
             """
         )
+
+    @BasePage.context_chrome
+    def add_history(self, pages: dict[str, str], visited_at: datetime) -> BasePage:
+        """Add a history visit at `visited_at` for each page, given as {url: title}."""
+        self.driver.execute_script(
+            """
+            const [pages, ms] = arguments;
+            const { PlacesUtils } = ChromeUtils.importESModule(
+              "resource://gre/modules/PlacesUtils.sys.mjs"
+            );
+            return PlacesUtils.history.insertMany(Object.entries(pages).map(
+              ([url, title]) => ({ url, title, visits: [{ date: new Date(ms) }] })));
+            """,
+            pages,
+            int(visited_at.timestamp() * 1000),
+        )
+        return self
 
     @BasePage.context_chrome
     def stub_fxa_token(self) -> BasePage:
