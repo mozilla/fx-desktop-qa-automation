@@ -57,6 +57,7 @@ def test_speed_up_translation_languages_work(
     """
     C3399176 - Speed up translation languages work as expected.
     """
+    # Instantiate objects
     nav = Navigation(driver)
     translations_panel = TranslationsPanel(driver)
 
