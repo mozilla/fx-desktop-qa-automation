@@ -1482,8 +1482,7 @@ preferences:
     splits:
       - functional2
   test_pages_can_be_translated_with_offer_disabled:
-    comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2097331
-    result: unstable
+    result: pass
     splits:
       - functional2
   test_preferred_language_can_be_added:
@@ -1508,13 +1507,11 @@ preferences:
     splits:
       - functional2
   test_removed_never_translate_sites_can_be_translated:
-    comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2097328
-    result: unstable
+    result: pass
     splits:
       - functional2
   test_speed_up_translation_languages_work:
-    comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2097326
-    result: unstable
+    result: pass
     splits:
       - functional2
   test_spell_check_learn_more_link:
