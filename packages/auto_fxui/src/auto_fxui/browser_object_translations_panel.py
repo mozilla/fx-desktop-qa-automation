@@ -54,7 +54,7 @@ class TranslationsPanel(BasePage):
     @BasePage.context_chrome
     def translate_page(self, timeout: int = TRANSLATION_TIMEOUT) -> BasePage:
         """
-        Press Translate in the panel and wait until the page is translated.
+        Click Translate in the panel and wait until the page is translated.
 
         Args:
             timeout: Seconds to wait for the translation
