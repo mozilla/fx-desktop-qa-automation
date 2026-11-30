@@ -126,12 +126,8 @@ class MockServer:
         raise AssertionError(f"No chat reply was served for {prompt!r}")
 
     def request_bodies(self, purpose: str | None = None) -> list[dict]:
-        """
-        Return the full JSON body of each request Firefox sent, oldest first.
-        Pass `purpose` to keep only requests with that purpose header, such as
-        "chat". Bodies hold the system prompt and page content, so they are for
-        assertions only and are never recorded.
-        """
+        """Return the full body of each request Firefox sent, filtered to `purpose` if given, oldest first."""
+        # Bodies hold the system prompt and page content, so they are never recorded.
         self.wait_until_idle()
         with self._lock:
             served = list(self.served)
