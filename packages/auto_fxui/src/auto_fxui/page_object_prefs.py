@@ -2256,6 +2256,20 @@ class AboutPrefs(BasePage):
             ).get_property("checked"),
         }
 
+    def open_manage_memories(self) -> BasePage:
+        """Go to Manage memories from the Personalize Smart Window page and wait for it."""
+        self.navigate_to_smart_window_settings(verify=False)
+        self.click_on("smart-window-manage-memories-button")
+        self.element_visible("smart-window-memory-items")
+        return self
+
+    def get_saved_memories(self) -> list[str]:
+        """Return the summary of each memory listed on Manage memories."""
+        return [
+            item.get_property("label")
+            for item in self.get_elements("smart-window-memory-items")
+        ]
+
     def get_smart_window_models(self) -> list[dict]:
         """Describe every AI model offered, in page order."""
         return [

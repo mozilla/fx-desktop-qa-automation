@@ -2211,6 +2211,11 @@ smart_window:
     splits:
       - smart_window
       - functional2
+  test_c4221379_ask_ai_to_save_memory:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
   test_c4433196_unsupported_tab_action_is_rejected:
     result: pass
     splits:

@@ -10,6 +10,9 @@ AI_WINDOW_MODULE = "moz-src:///browser/components/aiwindow/ui/modules/AIWindow.s
 OPENAI_ENGINE_MODULE = (
     "moz-src:///browser/components/aiwindow/models/openAIEngine.sys.mjs"
 )
+MEMORY_STORE_MODULE = (
+    "moz-src:///browser/components/aiwindow/services/MemoryStore.sys.mjs"
+)
 AUTH_PROVIDER_MODULE = (
     "moz-src:///browser/components/aiwindow/models/AuthProvider.sys.mjs"
 )
@@ -106,6 +109,17 @@ class SmartWindow(BasePage):
         self.expect_selected_tab_url_contains("aiwindow/firstrun.html")
         self.expect_first_run_view(True)
         return self
+
+    @BasePage.context_chrome
+    def get_stored_memories(self) -> list[dict]:
+        """Return Smart Window's saved memories, each with its id and summary."""
+        return self.driver.execute_script(
+            f"""
+            const {{ MemoryStore }} = ChromeUtils.importESModule("{MEMORY_STORE_MODULE}");
+            return MemoryStore.getMemories().then(memories =>
+              memories.map(m => ({{ id: m.id, summary: m.memory_summary }})));
+            """
+        )
 
     @BasePage.context_chrome
     def stub_fxa_token(self) -> BasePage:
