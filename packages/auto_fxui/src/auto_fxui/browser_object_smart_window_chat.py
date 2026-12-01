@@ -226,6 +226,7 @@ class SmartWindowChat(BasePage):
                 + """
                 if (!button) return false;
                 const popover = button.shadowRoot.querySelector(".popover");
+                if (!popover) return false;
                 if (popover.classList.contains("open")) return true;
                 button.shadowRoot.querySelector(".memories-trigger").click();
                 return false;
