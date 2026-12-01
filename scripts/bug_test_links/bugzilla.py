@@ -43,7 +43,8 @@ BUG_FIELDS = [
     # Bugzilla ignores fields that don't exist yet.
     *(f"cf_status_firefox{version}" for version in range(140, 200)),
 ]
-BUGZILLA_PAGE = 500
+# Bugzilla's gateway times out on 500-bug pages with every cf_status field.
+BUGZILLA_PAGE = 200
 
 
 def bugzilla_params() -> dict:
