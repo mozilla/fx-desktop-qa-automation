@@ -113,11 +113,14 @@ class SmartWindow(BasePage):
     @BasePage.context_chrome
     def get_stored_memories(self) -> list[dict]:
         """Return Smart Window's saved memories, each with its id and summary."""
-        return self.driver.execute_script(
+        return self.driver.execute_async_script(
             f"""
+            const done = arguments[arguments.length - 1];
             const {{ MemoryStore }} = ChromeUtils.importESModule("{MEMORY_STORE_MODULE}");
-            return MemoryStore.getMemories().then(memories =>
-              memories.map(m => ({{ id: m.id, summary: m.memory_summary }})));
+            MemoryStore.getMemories().then(
+              memories => done(memories.map(m => ({{ id: m.id, summary: m.memory_summary }}))),
+              () => done(null)
+            );
             """
         )
 
