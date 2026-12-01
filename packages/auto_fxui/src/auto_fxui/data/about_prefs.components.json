@@ -2308,6 +2308,11 @@
     "strategy": "id",
     "groups": []
   },
+  "ai-control-feature-selects": {
+    "selectorData": "moz-select[id^='aiControl']",
+    "strategy": "css",
+    "groups": []
+  },
   "ai-control-translations-select": {
     "selectorData": "aiControlTranslationsSelect",
     "strategy": "id",

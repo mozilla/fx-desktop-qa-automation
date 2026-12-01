@@ -2109,11 +2109,12 @@ class AboutPrefs(BasePage):
         return self.driver.execute_script(
             """
             return Object.fromEntries(
-              [...document.querySelectorAll("moz-select[id^='aiControl']")]
+              [...document.querySelectorAll(arguments[0])]
                 .filter(el => el.checkVisibility())
                 .map(el => [el.id, el.value])
             );
-            """
+            """,
+            self.get_selector("ai-control-feature-selects")[1],
         )
 
     def get_ai_killswitch_state(self) -> bool:
