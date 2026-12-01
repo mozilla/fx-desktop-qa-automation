@@ -191,15 +191,16 @@ class SmartWindowChat(BasePage):
 
     # ── Applied memories ─────────────────────────────────────────────────
 
-    # The newest reply's "Memories used" button; older replies keep an empty one.
+    # The newest reply's "Memories used" button, or undefined when that reply
+    # used no memories (Firefox then renders the button without a trigger).
     _APPLIED_MEMORIES_JS = """
         const chat = content.document.querySelector("ai-chat-content");
-        const buttons = chat && chat.shadowRoot ? [...chat.shadowRoot
-          .querySelectorAll("assistant-message-footer")]
-          .map(f => f.shadowRoot && f.shadowRoot.querySelector("applied-memories-button"))
-          .filter(b => b && b.shadowRoot && b.shadowRoot.querySelector(".memories-trigger"))
-          : [];
-        const button = buttons[buttons.length - 1];
+        const footer = chat && chat.shadowRoot && [...chat.shadowRoot
+          .querySelectorAll("assistant-message-footer")].pop();
+        const last = footer && footer.shadowRoot &&
+          footer.shadowRoot.querySelector("applied-memories-button");
+        const button = last && last.shadowRoot &&
+          last.shadowRoot.querySelector(".memories-trigger") ? last : undefined;
     """
 
     def get_applied_memories(self) -> list[str]:
