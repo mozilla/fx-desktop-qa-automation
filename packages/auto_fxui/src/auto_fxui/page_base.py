@@ -40,6 +40,15 @@ STRATEGY_MAP = {
     "name": By.NAME,
 }
 
+# Each manifest strategy a script's querySelector() can use, as a CSS template.
+CSS_FORMS = {
+    "css": "{}",
+    "id": "#{}",
+    "class": ".{}",
+    "tag": "{}",
+    "name": "[name='{}']",
+}
+
 CV_PATH = Path("data", "cv")
 OS_SHORT_NAMES = {"Windows": "win", "Darwin": "mac", "Linux": "linux"}
 
@@ -545,6 +554,28 @@ class BasePage(Page):
             selector[1] = selector[1].replace(match[i], labels[i], 1)
         logging.info("Returned selector.")
         return selector
+
+    def css_selector(self, name: str, labels=None) -> str:
+        """Return manifest element `name` as a CSS selector, for a script to query with."""
+        strategy = self.elements[name]["strategy"]
+        if strategy not in CSS_FORMS:
+            raise ValueError(
+                f"{name} uses {strategy}, which a script can't query; give it a css selector"
+            )
+        return CSS_FORMS[strategy].format(self.get_selector(name, labels)[1])
+
+    def js_selectors(self) -> str:
+        """
+        Return a JS statement defining `sel`, each manifest element's CSS
+        selector by element name, to start a script with. Elements with
+        labels are left out: get those from css_selector(name, labels).
+        """
+        selectors = {
+            name: CSS_FORMS[data["strategy"]].format(data["selectorData"])
+            for name, data in self.elements.items()
+            if data.get("strategy") in CSS_FORMS and "{" not in data["selectorData"]
+        }
+        return f"const sel = {json.dumps(selectors)};\n"
 
     def get_element(
         self, name: str, multiple=False, parent_element=None, labels=None
