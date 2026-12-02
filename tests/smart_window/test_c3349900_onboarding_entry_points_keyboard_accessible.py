@@ -12,8 +12,6 @@ from auto_fxui.page_object import FxaHome, SmartWindowFirstRun
 from selenium.webdriver import Firefox
 from selenium.webdriver.common.keys import Keys
 
-NEW_SMART_WINDOW = "appMenu-new-ai-window-button"
-
 
 @pytest.fixture()
 def test_case():
@@ -45,7 +43,7 @@ def test_onboarding_entry_points_keyboard_accessible(
     # Signed out, this opens a new window with its own sign-in tab.
     existing_count = len(driver.window_handles)
     smart_window.open_app_menu_with_keyboard()
-    smart_window.choose_app_menu_item_with_keyboard(NEW_SMART_WINDOW)
+    smart_window.choose_app_menu_item_with_keyboard("app-menu-new-smart-window")
     smart_window.wait_for_num_windows(existing_count + 2)
     smart_window.switch_to_new_tab()
     smart_window.expect_selected_tab_url_contains("entrypoint=smartwindow")

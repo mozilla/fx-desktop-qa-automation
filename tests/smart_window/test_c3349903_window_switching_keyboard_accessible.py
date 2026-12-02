@@ -8,8 +8,6 @@ import pytest
 from auto_fxui.browser_object import SmartWindow
 from selenium.webdriver import Firefox
 
-NEW_SMART_WINDOW = "appMenu-new-ai-window-button"
-
 
 @pytest.fixture()
 def test_case():
@@ -35,7 +33,7 @@ def test_window_switching_keyboard_accessible(
 
     existing_count = len(driver.window_handles)
     smart_window.open_app_menu_with_keyboard()
-    smart_window.choose_app_menu_item_with_keyboard(NEW_SMART_WINDOW)
+    smart_window.choose_app_menu_item_with_keyboard("app-menu-new-smart-window")
     smart_window.wait_for_num_windows(existing_count + 1)
     smart_window.switch_to_new_window()
     smart_window.expect_smart_window_active(True)

@@ -42,7 +42,7 @@ def test_chat_sidebar_keyboard_accessible(
     smart_bar = SmartBar(driver)
     chat = smart_window_chat
 
-    active_smart_window.focus_toolbar_button("smartwindow-ask-button-inner")
+    active_smart_window.focus_toolbar_button("ask-button-inner")
     active_smart_window.perform_key_combo_chrome(Keys.ENTER)
     active_smart_window.expect_ai_sidebar_open(True)
     smart_bar.expect_smart_bar_ready()

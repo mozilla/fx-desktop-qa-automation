@@ -461,10 +461,17 @@ class SmartWindow(BasePage):
             pass
         return self
 
+    def _element_id(self, name: str) -> str:
+        """Return the id of manifest element `name`, which must be found by id."""
+        if self.elements[name]["strategy"] != "id":
+            raise ValueError(f"{name} isn't found by id")
+        return self.elements[name]["selectorData"]
+
     def press_until_focused(
-        self, element_id: str, key: str = Keys.TAB, max_presses: int = 15
+        self, name: str, key: str = Keys.TAB, max_presses: int = 15
     ) -> BasePage:
-        """Press `key` until the chrome element `element_id` has focus."""
+        """Press `key` until the chrome element `name` (from the manifest) has focus."""
+        element_id = self._element_id(name)
         for _ in range(max_presses):
             if self.get_focused_id() == element_id:
                 return self
@@ -492,11 +499,12 @@ class SmartWindow(BasePage):
             "return document.activeElement.localName === 'browser';"
         )
 
-    def focus_toolbar_button(self, button_id: str, max_stops: int = 15) -> BasePage:
+    def focus_toolbar_button(self, name: str, max_stops: int = 15) -> BasePage:
         """
-        Move keyboard focus to the toolbar button `button_id` the way a user
-        does: Tab to its toolbar, then the arrow keys along it.
+        Move keyboard focus to the toolbar button `name` (from the manifest) the
+        way a user does: Tab to its toolbar, then the arrow keys along it.
         """
+        button_id = self._element_id(name)
         # From a web page Tab would walk its links first, so leave it with Ctrl+L.
         if self.get_focused_id() == "" or self._focus_in_page():
             self.perform_key_combo_chrome(Keys.CONTROL, "l")
@@ -523,7 +531,7 @@ class SmartWindow(BasePage):
 
     def open_window_switcher_with_keyboard(self) -> BasePage:
         """Focus the Switch Windows button and open its panel with Space."""
-        self.focus_toolbar_button(self.get_selector("window-switcher-button")[1])
+        self.focus_toolbar_button("window-switcher-button")
         # Space only: Enter on this button opens nothing.
         # A press before the button is ready is dropped, so press again.
         for _ in range(3):
@@ -546,16 +554,14 @@ class SmartWindow(BasePage):
         """
         if not self._is_window_switcher_open():
             self.open_window_switcher_with_keyboard()
-        target = self.get_selector(
-            {"classic": "switch-to-classic", "smart": "switch-to-smart"}[entry]
-        )[1]
+        target = {"classic": "switch-to-classic", "smart": "switch-to-smart"}[entry]
         self.press_until_focused(target, Keys.ARROW_DOWN, max_presses=4)
         self.perform_key_combo_chrome(Keys.ENTER)
         return self
 
     def open_app_menu_with_keyboard(self) -> BasePage:
         """Focus the hamburger button and open the menu with Enter."""
-        self.focus_toolbar_button(self.get_selector("app-menu-button")[1])
+        self.focus_toolbar_button("app-menu-button")
         self.perform_key_combo_chrome(Keys.ENTER)
         self.expect(lambda _: self._is_app_menu_open())
         return self
@@ -564,8 +570,8 @@ class SmartWindow(BasePage):
     def _is_app_menu_open(self) -> bool:
         return self.driver.execute_script("return PanelUI.panel.state === 'open';")
 
-    def choose_app_menu_item_with_keyboard(self, item_id: str) -> BasePage:
-        """Arrow down the open hamburger menu to `item_id` and press Enter on it."""
-        self.press_until_focused(item_id, Keys.ARROW_DOWN, max_presses=30)
+    def choose_app_menu_item_with_keyboard(self, name: str) -> BasePage:
+        """Arrow down the open hamburger menu to item `name` (from the manifest) and press Enter."""
+        self.press_until_focused(name, Keys.ARROW_DOWN, max_presses=30)
         self.perform_key_combo_chrome(Keys.ENTER)
         return self
