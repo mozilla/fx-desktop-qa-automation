@@ -2385,6 +2385,10 @@ tabs:
     result: pass
     splits:
       - functional2
+  test_split_view_grouped_and_ungrouped_tabs:
+    result: pass
+    splits:
+      - functional2
   test_split_view_open_in_split_view_context_menu:
     result: pass
     splits:
