@@ -83,7 +83,8 @@ class SmartWindowChat(BasePage):
         """
         Run `body`, the inside of an async function, in the chat page and
         return its result (None if the page hasn't loaded). There `content`
-        is the page's window, `args` holds `args` and `sel` this model's selectors.
+        is the page's window, `args` has the extra arguments and `sel` has this
+        model's selectors.
         """
         result = self.driver.execute_async_script(
             CHAT_DOCUMENT_JS + _RUN_IN_CHAT, self.js_selectors() + body, list(args)
