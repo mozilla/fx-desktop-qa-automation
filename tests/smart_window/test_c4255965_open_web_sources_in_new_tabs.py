@@ -58,7 +58,7 @@ def test_open_web_sources_in_new_tabs(
     context_menu.click_context_item("context-menu-open-link-in-new-window")
     tabs.wait_for_num_windows(windows + 1)
 
-    # Step 4, middle-clicking a source, isn't checked: Nightly 163 opens nothing.
+    # Step 4, middle-clicking a source, isn't checked: Firefox doesn't open a tab for it yet.
     chat.open_grouped_sources()
     before = tabs_open(grouped[0])
     chat.click_source(grouped[0], grouped=True)
