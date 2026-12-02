@@ -277,6 +277,8 @@ class SmartWindowFirstRun(BasePage):
                 )
             except TimeoutException:
                 pass
+        if self.get_focused_control() == name:
+            return self
         raise AssertionError(f"Tab never reached the {name} control")
 
     def get_option_value(self, name: str) -> str:
