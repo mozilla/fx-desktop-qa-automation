@@ -1,3 +1,120 @@
 {
-    "context": "chrome"
+  "context": "chrome",
+  "view-deck": {
+    "selectorData": "named-deck",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "Deck whose selected-view attribute names the open section",
+      "location": "about:firefoxview"
     }
+  },
+  "recently-closed-view": {
+    "selectorData": "view-recentlyclosed",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "Recently Closed section",
+      "location": "about:firefoxview#recentlyclosed"
+    }
+  },
+  "history-view": {
+    "selectorData": "view-history",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "History section",
+      "location": "about:firefoxview#history"
+    }
+  },
+  "chats-view": {
+    "selectorData": "view-chats",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "Chats section (Smart Window only)",
+      "location": "about:firefoxview#chats"
+    }
+  },
+  "tab-list": {
+    "selectorData": "fxview-tab-list",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "List of tab rows, in the shadow root of a Recently Closed or History section",
+      "location": "about:firefoxview"
+    }
+  },
+  "tab-row": {
+    "selectorData": "fxview-tab-row",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "Row in a tab list's shadow root",
+      "location": "about:firefoxview"
+    }
+  },
+  "chats-list": {
+    "selectorData": "chats-tab-list",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "List of chat rows, in the Chats section's shadow root",
+      "location": "about:firefoxview#chats"
+    }
+  },
+  "chats-row": {
+    "selectorData": "chats-tab-row",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "Row in the chats list's shadow root",
+      "location": "about:firefoxview#chats"
+    }
+  },
+  "row-link": {
+    "selectorData": "a.fxview-tab-row-main",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "Row link, in the row's shadow root; holds href or data-conv-id",
+      "location": "about:firefoxview"
+    }
+  },
+  "row-title": {
+    "selectorData": "#fxview-tab-row-title",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "Row title, in the row's shadow root",
+      "location": "about:firefoxview"
+    }
+  },
+  "row-menu-button": {
+    "selectorData": "#fxview-tab-row-secondary-button",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "Row options button, in the row's shadow root",
+      "location": "about:firefoxview"
+    }
+  },
+  "row-menu": {
+    "selectorData": "panel-list",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "Row options menu, in the section's shadow root",
+      "location": "about:firefoxview"
+    }
+  },
+  "row-menu-delete": {
+    "selectorData": "panel-item[data-l10n-id$='context-delete']",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "Delete item in the row options menu",
+      "location": "about:firefoxview"
+    }
+  }
+}

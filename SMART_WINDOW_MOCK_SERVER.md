@@ -189,6 +189,10 @@ built_replies.add(
   `test_c4433196_unsupported_tab_action_is_rejected.py`).
 - `SmartWindowChat.get_tool_results(name)` returns what Firefox sent back to the model for a
   tool.
+- A reply marks the memories it used with `§existing_memory: <id>§`, which Firefox removes from
+  the text and lists under "Memories used". Read the ids with
+  `SmartWindow.get_stored_memories()` (see `test_c4221379_ask_ai_to_save_memory.py`). Every
+  tool result earlier in the conversation counts toward a later prompt's `tool_results`.
 
 All three have been tried in Firefox. A web search is three rounds: a `tool_call()` to
 `search_the_web` with a `query`, `search_results()` for that query (Firefox keeps at most three

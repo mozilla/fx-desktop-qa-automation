@@ -4,7 +4,7 @@ from selenium.common.exceptions import TimeoutException
 from selenium.webdriver.common.keys import Keys
 
 from .browser_object_smart_bar import SmartBar
-from .browser_object_smart_window import CHAT_DOCUMENT_JS
+from .browser_object_smart_window import AI_WINDOW_MODULE, CHAT_DOCUMENT_JS
 from .page_base import BasePage
 
 # MESSAGE_ROLE.USER and MESSAGE_ROLE.TOOL in the conversation model.
@@ -155,17 +155,19 @@ class SmartWindowChat(BasePage):
 
     @BasePage.context_chrome
     def _ai_window_script(self, body: str, *args):
-        return self.driver.execute_script(CHAT_DOCUMENT_JS + body, *args)
+        return self.driver.execute_script(
+            CHAT_DOCUMENT_JS + self.js_selectors() + body, *args
+        )
 
     @BasePage.context_chrome
     def _chat_script(self, body: str, *args):
         """
         Run `body`, the inside of an async function, in the chat page and
         return its result (None if the page hasn't loaded). There `content`
-        is the page's window and `args` holds `args`.
+        is the page's window, `args` holds `args` and `sel` this model's selectors.
         """
         result = self.driver.execute_async_script(
-            CHAT_DOCUMENT_JS + _RUN_IN_CHAT, body, list(args)
+            CHAT_DOCUMENT_JS + _RUN_IN_CHAT, self.js_selectors() + body, list(args)
         )
         if "error" in result:
             raise AssertionError(f"Script in the chat page failed: {result['error']}")
@@ -269,6 +271,52 @@ class SmartWindowChat(BasePage):
         """Return the newest assistant message's text, or None if there is none."""
         replies = [m["text"] for m in self.get_messages() if m["role"] == "assistant"]
         return replies[-1] if replies else None
+
+    # ── Applied memories ─────────────────────────────────────────────────
+
+    # The newest reply's "Memories used" button, or undefined when that reply
+    # used no memories (Firefox then renders the button without a trigger).
+    _APPLIED_MEMORIES_JS = """
+        const chat = content.document.querySelector("ai-chat-content");
+        const footer = chat && chat.shadowRoot && [...chat.shadowRoot
+          .querySelectorAll("assistant-message-footer")].pop();
+        const last = footer && footer.shadowRoot &&
+          footer.shadowRoot.querySelector("applied-memories-button");
+        const button = last && last.shadowRoot &&
+          last.shadowRoot.querySelector(".memories-trigger") ? last : undefined;
+    """
+
+    def get_applied_memories(self) -> list[str]:
+        """Return the memories the newest reply's "Memories used" panel lists."""
+        return (
+            self._chat_script(
+                self._APPLIED_MEMORIES_JS
+                + """
+                if (!button) return [];
+                // The frame script can't see the items' label property directly.
+                return [...button.shadowRoot.querySelectorAll(".memories-list-item")]
+                  .map(item => item.wrappedJSObject.label);
+                """
+            )
+            or []
+        )
+
+    def open_applied_memories(self) -> BasePage:
+        """Click the newest reply's "Memories used" button and wait for its panel."""
+        self.expect(
+            lambda _: self._chat_script(
+                self._APPLIED_MEMORIES_JS
+                + """
+                if (!button) return false;
+                const popover = button.shadowRoot.querySelector(".popover");
+                if (!popover) return false;
+                if (popover.classList.contains("open")) return true;
+                button.shadowRoot.querySelector(".memories-trigger").click();
+                return false;
+                """
+            )
+        )
+        return self
 
     # ── Tool actions ─────────────────────────────────────────────────────
 
@@ -562,6 +610,45 @@ class SmartWindowChat(BasePage):
             """,
             grouped,
         )
+
+    # ── Saved conversations ──────────────────────────────────────────────
+
+    @BasePage.context_chrome
+    def get_saved_conversation_ids(self) -> list[str]:
+        """Return the ids of the conversations in the chat store, newest first."""
+        return self.driver.execute_async_script(
+            f"""
+            const done = arguments[arguments.length - 1];
+            const {{ AIWindow }} = ChromeUtils.importESModule("{AI_WINDOW_MODULE}");
+            AIWindow.chatStore.chatHistoryView(1, 100, "desc")
+              .then(rows => done(rows.map(r => r.convId)));
+            """
+        )
+
+    def expect_saved_conversations(self, count: int) -> BasePage:
+        """Wait until the chat store holds `count` conversations."""
+        self.expect(lambda _: len(self.get_saved_conversation_ids()) == count)
+        return self
+
+    @BasePage.context_chrome
+    def set_conversation_age(self, conversation_id: str, days: int) -> BasePage:
+        """Make a saved conversation's last update `days` days ago."""
+        self.driver.execute_async_script(
+            f"""
+            const [id, days, done] = arguments;
+            const {{ AIWindow }} = ChromeUtils.importESModule("{AI_WINDOW_MODULE}");
+            const then = Date.now() - days * 86400000;
+            AIWindow.chatStore.connection
+              .execute(
+                "UPDATE conversation SET updated_date = :then WHERE conv_id = :id",
+                {{ then, id }}
+              )
+              .then(() => done(true));
+            """,
+            conversation_id,
+            days,
+        )
+        return self
 
     # ── URL tokens ───────────────────────────────────────────────────────
 

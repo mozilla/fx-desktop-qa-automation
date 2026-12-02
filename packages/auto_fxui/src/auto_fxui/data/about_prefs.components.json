@@ -2713,6 +2713,26 @@
       "location": "about:preferences#personalizeSmartWindow"
     }
   },
+  "smart-window-manage-memories-button": {
+    "selectorData": "manageMemoriesButton",
+    "strategy": "id",
+    "groups": [],
+    "comment": {
+      "description": "Manage memories button, opens the Manage memories subpage",
+      "location": "about:preferences#personalizeSmartWindow"
+    }
+  },
+  "smart-window-memory-items": {
+    "selectorData": "moz-box-item#memory-item",
+    "strategy": "css",
+    "groups": [
+      "doNotCache"
+    ],
+    "comment": {
+      "description": "Each saved memory; its label property is the memory summary",
+      "location": "about:preferences#manageMemories"
+    }
+  },
   "smart-window-custom-model-fields": {
     "selectorData": "[id^='customModel']",
     "strategy": "css",
