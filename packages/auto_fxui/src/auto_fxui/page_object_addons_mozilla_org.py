@@ -1,4 +1,8 @@
-from selenium.common.exceptions import StaleElementReferenceException
+import requests
+from selenium.common.exceptions import (
+    NoSuchElementException,
+    StaleElementReferenceException,
+)
 
 from .page_base import BasePage
 
@@ -89,22 +93,42 @@ class AmoLanguages(AmoBase):
         Finds the row that corresponds with the language_label and clicks into it
         """
 
-        def click_row_link(_):
+        def open_subpage(_):
+            if self.get_elements("language-addons-subpage-header"):
+                return True
             language_row = self.get_element(
                 "language-addons-row", labels=[language_label]
             )
             self.get_element(
                 "language-addons-row-link", parent_element=language_row
             ).click()
-            return True
+            return False
 
-        # The table re-renders after it first appears, so find the row again if it goes stale
-        self.custom_wait(
-            timeout=20, ignored_exceptions=[StaleElementReferenceException]
-        ).until(click_row_link)
-
-        # ensuring the subpage of the language is loaded
-        self.custom_wait(timeout=20).until(
-            lambda _: self.get_element("language-addons-subpage-header") is not None
-        )
+        # The table re-renders after it first appears and can swallow a click, so click until the subpage opens
+        original_wait = self.driver.timeouts.implicit_wait
+        self.driver.implicitly_wait(0)
+        try:
+            self.custom_wait(
+                timeout=30,
+                poll_frequency=2,
+                ignored_exceptions=[
+                    NoSuchElementException,
+                    StaleElementReferenceException,
+                ],
+            ).until(open_subpage)
+        finally:
+            self.driver.implicitly_wait(original_wait)
         return self
+
+    def has_language_pack(self, locale: str) -> bool:
+        """Return whether AMO offers a language pack for locale on the running Firefox version."""
+        version = self.driver.capabilities["browserVersion"]
+        response = requests.get(
+            "https://addons.mozilla.org/api/v5/addons/language-tools/",
+            params={"app": "firefox", "type": "language", "appversion": version},
+            timeout=30,
+        )
+        response.raise_for_status()
+        return any(
+            pack.get("target_locale") == locale for pack in response.json()["results"]
+        )
