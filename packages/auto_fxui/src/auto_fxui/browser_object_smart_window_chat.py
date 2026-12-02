@@ -69,26 +69,26 @@ mm.loadFrameScript(
 """
 
 
-# Each control the chat can focus, as the CSS selectors that must each match
-# something on its focus chain (the focused element and the shadow hosts
-# around it). The first group is in the chat window itself, the second in
-# the conversation page.
+# Each control the chat can focus, as the manifest elements that must each
+# match something on its focus chain (the focused element and the shadow
+# hosts around it). The first group is in the chat window itself, the second
+# in the conversation page.
 CHAT_WINDOW_CONTROLS = {
-    "context": ["moz-button.context-icon-button"],
-    "memories": ["moz-button.memories-icon-button"],
-    "model": ["moz-button.input-model-select-button"],
-    "cta": ["input-cta", "#main-button"],
-    "cta-menu": ["input-cta", "#chevron-button"],
-    "editor": ["div.ProseMirror"],
-    "new-chat": ["moz-button.new-chat-icon-button"],
-    "history": ["moz-button.history-menu-button"],
-    "close": ["moz-button.close-sidebar-button"],
+    "context": ["context-button"],
+    "memories": ["memories-button"],
+    "model": ["model-button"],
+    "cta": ["cta", "cta-main-button"],
+    "cta-menu": ["cta", "cta-menu-button"],
+    "editor": ["smart-bar-text-field"],
+    "new-chat": ["new-chat-button"],
+    "history": ["history-button"],
+    "close": ["close-sidebar-button"],
 }
 CHAT_PAGE_CONTROLS = {
-    "thumbs-up": ["moz-button.thumbs-up-button"],
-    "thumbs-down": ["moz-button.thumbs-down-button"],
-    "copy": ["moz-button.copy-button"],
-    "retry": ["moz-button.retry-button"],
+    "thumbs-up": ["thumbs-up-button"],
+    "thumbs-down": ["thumbs-down-button"],
+    "copy": ["copy-button"],
+    "retry": ["retry-button"],
 }
 
 _FOCUS_CHAIN_JS = """
@@ -98,8 +98,8 @@ while (el) {
   chain.push(el);
   el = el.shadowRoot && el.shadowRoot.activeElement;
 }
-for (const [name, selectors] of Object.entries(TABLE)) {
-  if (selectors.every(s => chain.some(e => e.matches && e.matches(s)))) return name;
+for (const [name, elements] of Object.entries(TABLE)) {
+  if (elements.every(n => chain.some(e => e.matches && e.matches(sel[n])))) return name;
 }
 """
 
@@ -469,7 +469,8 @@ class SmartWindowChat(BasePage):
             + _FOCUS_CHAIN_JS.replace("START", "doc.activeElement").replace(
                 "TABLE", "arguments[0]"
             )
-            + "return chain.some(e => e.id === 'aichat-browser') ? 'chat-page' : null;",
+            + "return chain.some(e => e.matches && e.matches(sel['chat-browser']))"
+            " ? 'chat-page' : null;",
             CHAT_WINDOW_CONTROLS,
         )
         if found != "chat-page":
@@ -491,17 +492,7 @@ class SmartWindowChat(BasePage):
 
     def focus_smart_bar(self) -> BasePage:
         """Put keyboard focus in the Smart Bar's text field."""
-        focused = self._ai_window_script(
-            "const host = aiWindow();"
-            "const editor = host && host.shadowRoot"
-            "  && host.shadowRoot.querySelector('moz-multiline-editor');"
-            "const field = editor && editor.shadowRoot"
-            "  && editor.shadowRoot.querySelector('div.ProseMirror');"
-            "if (!field) return false;"
-            "field.focus();"
-            "return true;"
-        )
-        if not focused:
+        if not SmartBar(self.driver)._focus_editor():
             raise AssertionError("The Smart Bar's text field isn't there to focus")
         self.expect(lambda _: self.get_focused_control() == "editor")
         return self

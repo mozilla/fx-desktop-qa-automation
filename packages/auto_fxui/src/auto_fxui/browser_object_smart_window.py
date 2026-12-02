@@ -516,13 +516,14 @@ class SmartWindow(BasePage):
     @BasePage.context_chrome
     def _is_window_switcher_open(self) -> bool:
         return self.driver.execute_script(
-            "const v = document.getElementById('ai-window-toggle-view');"
-            "return !!v && v.getBoundingClientRect().height > 0;"
+            "const v = document.querySelector(arguments[0]);"
+            "return !!v && v.getBoundingClientRect().height > 0;",
+            self.css_selector("window-switcher-view"),
         )
 
     def open_window_switcher_with_keyboard(self) -> BasePage:
         """Focus the Switch Windows button and open its panel with Space."""
-        self.focus_toolbar_button("ai-window-toggle")
+        self.focus_toolbar_button(self.get_selector("window-switcher-button")[1])
         # Space only: Enter on this button opens nothing.
         # A press before the button is ready is dropped, so press again.
         for _ in range(3):
@@ -545,17 +546,16 @@ class SmartWindow(BasePage):
         """
         if not self._is_window_switcher_open():
             self.open_window_switcher_with_keyboard()
-        target = {
-            "classic": "ai-window-switch-classic",
-            "smart": "ai-window-switch-ai",
-        }[entry]
+        target = self.get_selector(
+            {"classic": "switch-to-classic", "smart": "switch-to-smart"}[entry]
+        )[1]
         self.press_until_focused(target, Keys.ARROW_DOWN, max_presses=4)
         self.perform_key_combo_chrome(Keys.ENTER)
         return self
 
     def open_app_menu_with_keyboard(self) -> BasePage:
         """Focus the hamburger button and open the menu with Enter."""
-        self.focus_toolbar_button("PanelUI-menu-button")
+        self.focus_toolbar_button(self.get_selector("app-menu-button")[1])
         self.perform_key_combo_chrome(Keys.ENTER)
         self.expect(lambda _: self._is_app_menu_open())
         return self

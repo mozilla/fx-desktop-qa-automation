@@ -250,7 +250,8 @@ class SmartWindowFirstRun(BasePage):
     def _read_onboarding(self, body: str, *args):
         """Run `body` in the page with `root`, the single-page onboarding's shadow root."""
         return self.driver.execute_script(
-            "const host = document.querySelector('smartwindow-onboarding');"
+            self.js_selectors()
+            + "const host = document.querySelector(sel['onboarding']);"
             "const root = host && host.shadowRoot;" + body,
             *args,
         )
@@ -281,7 +282,7 @@ class SmartWindowFirstRun(BasePage):
     def get_option_value(self, name: str) -> str:
         """Return the value of the onboarding's `model` or `memories` dropdown."""
         return self._read_onboarding(
-            "return root.querySelector('#' + arguments[0]).value;", name
+            "return root.querySelector(sel[arguments[0] + '-select']).value;", name
         )
 
     def choose_other_option_with_keyboard(self, name: str) -> str:
@@ -294,15 +295,17 @@ class SmartWindowFirstRun(BasePage):
 
         def _focused_option() -> str | None:
             return self._read_onboarding(
-                "const el = root.querySelector('#' + arguments[0]).shadowRoot.activeElement;"
-                "return el && el.matches('button.option-item') ? el.dataset.value : null;",
+                "const name = arguments[0];"
+                "const el = root.querySelector(sel[name + '-select']).shadowRoot.activeElement;"
+                "return el && el.matches(sel[name + '-options']) ? el.dataset.value : null;",
                 name,
             )
 
         self.expect(lambda _: _focused_option() is not None)
         options = self._read_onboarding(
-            "return root.querySelector('#' + arguments[0]).shadowRoot"
-            ".querySelectorAll('button.option-item').length;",
+            "const name = arguments[0];"
+            "return root.querySelector(sel[name + '-select']).shadowRoot"
+            ".querySelectorAll(sel[name + '-options']).length;",
             name,
         )
         for _ in range(options):

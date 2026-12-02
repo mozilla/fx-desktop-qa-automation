@@ -9,5 +9,14 @@
       "description": "Chrome browser element hosting aiWindow.html, created when the Ask button is clicked. The Smart Bar lives inside its contentDocument, behind two shadow roots, so its internals are reached via the SmartBar BOM's scripted accessors rather than selectors here.",
       "location": "Smart Window chrome"
     }
+  },
+  "home-prompt-button": {
+    "selectorData": ".sw-prompt-button",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "A prompt button on the Home page",
+      "location": "Smart Window Home page"
+    }
   }
 }

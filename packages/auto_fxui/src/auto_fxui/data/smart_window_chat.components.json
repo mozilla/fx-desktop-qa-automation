@@ -1,3 +1,138 @@
 {
-  "context": "chrome"
+  "context": "chrome",
+  "context-button": {
+    "selectorData": "moz-button.context-icon-button",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "Smart Bar's Add context button",
+      "location": "Smart Window chat"
+    }
+  },
+  "memories-button": {
+    "selectorData": "moz-button.memories-icon-button",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "Smart Bar's Memories button",
+      "location": "Smart Window chat"
+    }
+  },
+  "model-button": {
+    "selectorData": "moz-button.input-model-select-button",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "Smart Bar's model picker button",
+      "location": "Smart Window chat"
+    }
+  },
+  "cta": {
+    "selectorData": "input-cta",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "Smart Bar's Ask/Go split button",
+      "location": "Smart Window chat"
+    }
+  },
+  "cta-main-button": {
+    "selectorData": "#main-button",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "The Ask/Go half of cta, in its shadow root",
+      "location": "Smart Window chat"
+    }
+  },
+  "cta-menu-button": {
+    "selectorData": "#chevron-button",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "The arrow half of cta that opens its menu",
+      "location": "Smart Window chat"
+    }
+  },
+  "smart-bar-text-field": {
+    "selectorData": "div.ProseMirror",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "Smart Bar's text field",
+      "location": "Smart Window chat"
+    }
+  },
+  "new-chat-button": {
+    "selectorData": "moz-button.new-chat-icon-button",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "Sidebar's New chat button",
+      "location": "Smart Window chat"
+    }
+  },
+  "history-button": {
+    "selectorData": "moz-button.history-menu-button",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "Sidebar's History button",
+      "location": "Smart Window chat"
+    }
+  },
+  "close-sidebar-button": {
+    "selectorData": "moz-button.close-sidebar-button",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "Sidebar's Close button",
+      "location": "Smart Window chat"
+    }
+  },
+  "chat-browser": {
+    "selectorData": "aichat-browser",
+    "strategy": "id",
+    "groups": [],
+    "comment": {
+      "description": "The <browser> the conversation page loads in",
+      "location": "Smart Window chat"
+    }
+  },
+  "thumbs-up-button": {
+    "selectorData": "moz-button.thumbs-up-button",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "A reply's Thumbs up button",
+      "location": "Smart Window chat"
+    }
+  },
+  "thumbs-down-button": {
+    "selectorData": "moz-button.thumbs-down-button",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "A reply's Thumbs down button",
+      "location": "Smart Window chat"
+    }
+  },
+  "copy-button": {
+    "selectorData": "moz-button.copy-button",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "A reply's Copy button",
+      "location": "Smart Window chat"
+    }
+  },
+  "retry-button": {
+    "selectorData": "moz-button.retry-button",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "A reply's Retry button",
+      "location": "Smart Window chat"
+    }
+  }
 }

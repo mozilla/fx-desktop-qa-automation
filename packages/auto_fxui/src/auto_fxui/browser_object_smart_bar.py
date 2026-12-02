@@ -820,14 +820,14 @@ class SmartBar(BasePage):
     def get_home_prompt_labels(self) -> list[str]:
         """Return the labels of the prompt buttons on the Home page, in order."""
         return self._script(
-            "return deepAll('.sw-prompt-button').map(b => b.label || b.textContent.trim());"
+            "return deepAll(sel['home-prompt-button']).map(b => b.label || b.textContent.trim());"
         )
 
     def get_focused_home_prompt(self) -> int | None:
         """Return the index of the Home page prompt button with keyboard focus, or None."""
         index = self._script(
             "const chain = focusChain();"
-            "return deepAll('.sw-prompt-button').findIndex(b => chain.includes(b));"
+            "return deepAll(sel['home-prompt-button']).findIndex(b => chain.includes(b));"
         )
         return None if index < 0 else index
 
