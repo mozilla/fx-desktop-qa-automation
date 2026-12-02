@@ -128,18 +128,21 @@ class SmartWindow(BasePage):
     @BasePage.context_chrome
     def add_history(self, pages: dict[str, str], visited_at: datetime) -> BasePage:
         """Add a history visit at `visited_at` for each page, given as {url: title}."""
-        self.driver.execute_script(
+        result = self.driver.execute_async_script(
             """
-            const [pages, ms] = arguments;
+            const [pages, ms, done] = arguments;
             const { PlacesUtils } = ChromeUtils.importESModule(
               "resource://gre/modules/PlacesUtils.sys.mjs"
             );
-            return PlacesUtils.history.insertMany(Object.entries(pages).map(
-              ([url, title]) => ({ url, title, visits: [{ date: new Date(ms) }] })));
+            PlacesUtils.history.insertMany(Object.entries(pages).map(
+              ([url, title]) => ({ url, title, visits: [{ date: new Date(ms) }] })))
+              .then(() => done(true), e => done(String(e)));
             """,
             pages,
             int(visited_at.timestamp() * 1000),
         )
+        if result is not True:
+            raise AssertionError(f"Adding history failed: {result}")
         return self
 
     @BasePage.context_chrome

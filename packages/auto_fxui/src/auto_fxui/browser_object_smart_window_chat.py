@@ -245,29 +245,26 @@ class SmartWindowChat(BasePage):
         const grids = [];
         (function walk(root) {
           for (const el of root.querySelectorAll("*")) {
-            if (el.localName === "ai-chat-grid") grids.push(el);
+            if (el.matches(sel["history-grid"])) grids.push(el);
             if (el.shadowRoot) walk(el.shadowRoot);
           }
         })(content.document);
         const grid = grids[grids.length - 1];
         const rows = grid && grid.shadowRoot
-          ? [...grid.shadowRoot.querySelectorAll("a.history-thumbnail-row")] : [];
+          ? [...grid.shadowRoot.querySelectorAll(sel["history-row"])] : [];
     """
 
     def get_history_results(self) -> list[dict]:
-        """
-        Return the pages the newest history grid shows, each with url, title and
-        icon (its image has loaded).
-        """
+        """Return the pages in the newest history grid, each as {url, title, icon (image loaded)}."""
         return (
             self._chat_script(
                 self._HISTORY_GRID_JS
                 + """
                 return rows.map(row => {
-                  const img = row.querySelector("img");
+                  const img = row.querySelector(sel["history-row-icon"]);
                   return {
                     url: row.getAttribute("href"),
-                    title: row.querySelector(".history-thumbnail-title").textContent.trim(),
+                    title: row.querySelector(sel["history-row-title"]).textContent.trim(),
                     icon: !!img && img.complete && img.naturalWidth > 0,
                   };
                 });
