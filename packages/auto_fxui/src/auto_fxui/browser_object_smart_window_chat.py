@@ -1,5 +1,7 @@
 import re
 
+from selenium.common.exceptions import TimeoutException
+
 from .browser_object_smart_bar import SmartBar
 from .browser_object_smart_window import CHAT_DOCUMENT_JS
 from .page_base import BasePage
@@ -22,6 +24,8 @@ URL_TOKEN_RE = re.compile(r"§url_token:\s*([A-Z0-9_]+_\d+)§")
 # Tool calls make a turn several LLM round trips; record and live modes wait
 # on the real service for each.
 TURN_TIMEOUT = 120
+# The chat page draws a reply slightly after the conversation model finishes it.
+RENDER_TIMEOUT = 5
 
 
 # The messages render in <browser id="aichat-browser">, a remote
@@ -162,7 +166,8 @@ class SmartWindowChat(BasePage):
 
     def get_messages(self) -> list[dict]:
         """
-        Return the messages shown in the chat, oldest first.
+        Return the messages shown in the chat, oldest first, once the page has
+        drawn the latest reply (or after RENDER_TIMEOUT, whatever is shown then).
 
         Returns
         -------
@@ -170,6 +175,26 @@ class SmartWindowChat(BasePage):
             Each with role ("user" or "assistant"), text, and complete (False
             while a reply is still streaming in).
         """
+        shown = []
+
+        def _drawn(_) -> bool:
+            shown[:] = self._read_messages()
+            users = sum(m["role"] == "user" for m in shown)
+            return (
+                bool(shown)
+                and shown[-1]["role"] == "assistant"
+                and shown[-1]["complete"]
+                and users >= self.get_sent_count()
+            )
+
+        try:
+            self.custom_wait(timeout=RENDER_TIMEOUT).until(_drawn)
+        except TimeoutException:
+            pass
+        return shown
+
+    def _read_messages(self) -> list[dict]:
+        """Return the messages the chat page shows right now."""
         return (
             self._chat_script("""
                 const chat = content.document.querySelector("ai-chat-content");
