@@ -2114,7 +2114,7 @@ class AboutPrefs(BasePage):
                 .map(el => [el.id, el.value])
             );
             """,
-            self.get_selector("ai-control-feature-selects")[1],
+            self.css_selector("ai-control-feature-selects"),
         )
 
     def get_ai_killswitch_state(self) -> bool:
