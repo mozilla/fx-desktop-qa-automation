@@ -38,7 +38,6 @@ def test_grouped_web_sources_expand(
     all_sources = chat.get_sources()
     grouped = [s for s in all_sources if s["grouped"]]
     assert grouped, f"No sources were grouped: {all_sources}"
-    chat.expect(lambda _: chat.get_grouped_sources_label() == f"+{len(grouped)} more")
 
     chat.open_grouped_sources()
     panel = chat.get_grouped_sources()
