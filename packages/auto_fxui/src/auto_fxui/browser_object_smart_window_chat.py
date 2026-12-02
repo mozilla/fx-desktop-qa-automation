@@ -462,11 +462,12 @@ class SmartWindowChat(BasePage):
                 + """
                 const [label] = args;
                 const card = confirmationCard();
+                if (!card?.shadowRoot) return;
                 const row = [...card.shadowRoot.querySelectorAll(sel["tab-confirmation-row"])]
-                  .find(r => r.shadowRoot.querySelector(sel["tab-confirmation-checkbox"])
-                    .getAttribute("label").includes(label));
-                row.shadowRoot.querySelector(sel["tab-confirmation-checkbox"])
-                  .shadowRoot.querySelector(sel["tab-confirmation-checkbox-input"]).click();
+                  .find(r => r.shadowRoot?.querySelector(sel["tab-confirmation-checkbox"])
+                    ?.getAttribute("label")?.includes(label));
+                row?.shadowRoot?.querySelector(sel["tab-confirmation-checkbox"])
+                  ?.shadowRoot?.querySelector(sel["tab-confirmation-checkbox-input"])?.click();
                 """,
                 label,
             )
