@@ -14,9 +14,6 @@ def test_case():
 
 
 def test_block_all_genai_features(about_prefs: AboutPrefs):
-    """
-    C3262007 - Block all GenAI features at the same time
-    """
     about_prefs.navigate_to_ai_controls()
 
     about_prefs.element_visible("ai-controls-description")
