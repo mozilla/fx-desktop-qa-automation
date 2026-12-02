@@ -87,6 +87,8 @@ All page and browser object models inherit from `BasePage` (`page_base.py` in th
 - `shadowParent`: chains through shadow DOM to find the element
 - Labels (dynamic selectors): `{placeholder}` in `selectorData` gets replaced via `labels=["value"]`
 
+**Selectors in scripts:** A selector that injected JS (`execute_script`, a frame script) queries goes in the model's JSON manifest like any other element, never in the JS string or a Python constant, so a markup change needs one edit. `js_selectors()` returns a statement defining `sel`, each element's CSS selector by name; start the script with it and query `sel["element-name"]`. `SmartBar._script()`, `SmartWindowChat._chat_script()` and `_ai_window_script()` already do. To pass one selector as an argument instead, use `css_selector(name, labels)`. Older scripts still have inline selectors; move the ones you touch.
+
 **Context switching:** Browser chrome uses `CONTEXT_CHROME`; web content uses `CONTEXT_CONTENT`. BOMs declare `"context": "chrome"` at the top of their JSON. Use `@BasePage.context_chrome` / `@BasePage.context_content` decorators for methods that require a specific context.
 
 ### Fluent Interface Pattern
