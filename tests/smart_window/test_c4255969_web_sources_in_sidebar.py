@@ -32,6 +32,7 @@ def test_web_sources_in_sidebar(
     SmartBar(driver).open_smart_bar()
     chat.send(PROMPT)
     chat.expect_sources(len(sources))
+    chat.expect_sources_grouped()
 
     shown = chat.get_sources()
     assert [s["url"] for s in shown] == [s["url"] for s in sources]

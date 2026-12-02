@@ -31,6 +31,7 @@ def test_web_sources_screen_reader(
     SmartBar(driver).open_smart_bar()
     chat.send(PROMPT)
     chat.expect_sources(len(sources))
+    chat.expect_sources_grouped()
 
     focused = chat.tab_to_source()
     all_sources = chat.get_sources()

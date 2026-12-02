@@ -36,6 +36,7 @@ def test_web_sources_high_contrast(
     SmartBar(driver).open_smart_bar()
     chat.send(PROMPT)
     chat.expect_sources(len(sources))
+    chat.expect_sources_grouped()
     assert chat.is_forced_colors_active(), "High contrast (forced colors) is off"
 
     shown = [s for s in chat.get_sources() if not s["grouped"]]

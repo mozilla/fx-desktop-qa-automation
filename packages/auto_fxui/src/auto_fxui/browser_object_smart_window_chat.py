@@ -454,6 +454,19 @@ class SmartWindowChat(BasePage):
         self.expect(lambda _: len(self.get_sources()) == count)
         return self
 
+    def expect_sources_grouped(self) -> BasePage:
+        """Wait until some sources are grouped behind "+n more" and its label counts them."""
+
+        # The row groups chips after they lay out, a moment after they appear.
+        def _grouped(_) -> bool:
+            grouped = [s for s in self.get_sources() if s["grouped"]]
+            return bool(grouped) and (
+                self.get_grouped_sources_label() == f"+{len(grouped)} more"
+            )
+
+        self.expect(_grouped)
+        return self
+
     def sources_follow_last_reply(self) -> bool:
         """Report whether the sources row comes after the newest reply's text."""
         return self._sources_script("""

@@ -23,7 +23,7 @@ def test_open_web_sources_in_new_tabs(
     """
     C4255965 - Verify that the user can select the Source websites and open them in new tabs
     """
-    web_search_sources(PROMPT, REPLY)
+    sources = web_search_sources(PROMPT, REPLY)
     chat = smart_window_chat
     tabs = TabBar(driver)
     context_menu = ContextMenu(driver)
@@ -31,20 +31,26 @@ def test_open_web_sources_in_new_tabs(
     # The sidebar, so that some of the three sources are grouped.
     SmartBar(driver).open_smart_bar()
     chat.send(PROMPT)
-    chat.expect_sources(3)
+    chat.expect_sources(len(sources))
+    chat.expect_sources_grouped()
     all_sources = chat.get_sources()
     shown = [s["url"] for s in all_sources if not s["grouped"]]
     grouped = [s["url"] for s in all_sources if s["grouped"]]
     assert shown and grouped, f"Expected shown and grouped sources: {all_sources}"
     source = shown[0]
 
-    chat.click_source(source)
-    tabs.expect(lambda _: tabs.get_tab_urls().count(source) == 1)
+    def tabs_open(url: str) -> int:
+        return tabs.get_tab_urls().count(url)
 
+    before = tabs_open(source)
+    chat.click_source(source)
+    tabs.expect(lambda _: tabs_open(source) == before + 1)
+
+    before = tabs_open(source)
     chat.click_source(source, button="right")
     context_menu.element_visible("context-menu-open-link-in-tab")
     context_menu.click_context_item("context-menu-open-link-in-tab")
-    tabs.expect(lambda _: tabs.get_tab_urls().count(source) == 2)
+    tabs.expect(lambda _: tabs_open(source) == before + 1)
 
     windows = len(driver.window_handles)
     chat.click_source(source, button="right")
@@ -54,5 +60,6 @@ def test_open_web_sources_in_new_tabs(
 
     # Step 4, middle-clicking a source, isn't checked: Nightly 163 opens nothing.
     chat.open_grouped_sources()
+    before = tabs_open(grouped[0])
     chat.click_source(grouped[0], grouped=True)
-    tabs.expect(lambda _: tabs.get_tab_urls().count(grouped[0]) == 1)
+    tabs.expect(lambda _: tabs_open(grouped[0]) == before + 1)
