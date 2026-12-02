@@ -22,21 +22,18 @@ class FirefoxView(BasePage):
 
     URL_TEMPLATE = "about:firefoxview"
 
-    def _css(self, name: str) -> str:
-        return self.elements[name]["selectorData"]
-
     def _selectors(self, section: str) -> dict[str, str]:
         """Return the CSS selectors the row scripts need for a section."""
         view, row_list, row = SECTIONS[section]
         return {
-            "view": self._css(view),
-            "list": self._css(row_list),
-            "row": self._css(row),
-            "link": self._css("row-link"),
-            "title": self._css("row-title"),
-            "menuButton": self._css("row-menu-button"),
-            "menu": self._css("row-menu"),
-            "delete": self._css("row-menu-delete"),
+            "view": self.css_selector(view),
+            "list": self.css_selector(row_list),
+            "row": self.css_selector(row),
+            "link": self.css_selector("row-link"),
+            "title": self.css_selector("row-title"),
+            "menuButton": self.css_selector("row-menu-button"),
+            "menu": self.css_selector("row-menu"),
+            "delete": self.css_selector("row-menu-delete"),
         }
 
     def open_recently_closed(self) -> BasePage:
@@ -111,7 +108,7 @@ class FirefoxView(BasePage):
             const deck = document.querySelector(arguments[0]);
             return deck && deck.getAttribute("selected-view");
             """,
-            self._css("view-deck"),
+            self.css_selector("view-deck"),
         )
 
     def open_history(self) -> BasePage:
