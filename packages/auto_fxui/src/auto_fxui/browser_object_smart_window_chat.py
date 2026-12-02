@@ -166,8 +166,7 @@ class SmartWindowChat(BasePage):
 
     def get_messages(self) -> list[dict]:
         """
-        Return the messages shown in the chat, oldest first, once the page has
-        drawn the latest reply (or after RENDER_TIMEOUT, whatever is shown then).
+        Return the messages shown in the chat, oldest first.
 
         Returns
         -------
@@ -176,7 +175,7 @@ class SmartWindowChat(BasePage):
             while a reply is still streaming in).
         """
         shown = []
-
+        sent = self.get_sent_count()
         def _drawn(_) -> bool:
             shown[:] = self._read_messages()
             users = sum(m["role"] == "user" for m in shown)
@@ -184,7 +183,7 @@ class SmartWindowChat(BasePage):
                 bool(shown)
                 and shown[-1]["role"] == "assistant"
                 and shown[-1]["complete"]
-                and users >= self.get_sent_count()
+                and users >= sent
             )
 
         try:
