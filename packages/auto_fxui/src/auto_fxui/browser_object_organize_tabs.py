@@ -44,9 +44,10 @@ class OrganizeTabs(BasePage):
         return bool(
             self.driver.execute_script(
                 """
-                const b = document.getElementById("smartwindow-group-tabs-button");
+                const b = document.querySelector(arguments[0]);
                 return !!b && !b.hidden && b.checkVisibility();
-                """
+                """,
+                self.css_selector("organize-tabs-button"),
             )
         )
 
