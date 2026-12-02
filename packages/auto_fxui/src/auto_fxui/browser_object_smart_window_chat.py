@@ -189,6 +189,52 @@ class SmartWindowChat(BasePage):
         replies = [m["text"] for m in self.get_messages() if m["role"] == "assistant"]
         return replies[-1] if replies else None
 
+    # ── Applied memories ─────────────────────────────────────────────────
+
+    # The newest reply's "Memories used" button, or undefined when that reply
+    # used no memories (Firefox then renders the button without a trigger).
+    _APPLIED_MEMORIES_JS = """
+        const chat = content.document.querySelector("ai-chat-content");
+        const footer = chat && chat.shadowRoot && [...chat.shadowRoot
+          .querySelectorAll("assistant-message-footer")].pop();
+        const last = footer && footer.shadowRoot &&
+          footer.shadowRoot.querySelector("applied-memories-button");
+        const button = last && last.shadowRoot &&
+          last.shadowRoot.querySelector(".memories-trigger") ? last : undefined;
+    """
+
+    def get_applied_memories(self) -> list[str]:
+        """Return the memories the newest reply's "Memories used" panel lists."""
+        return (
+            self._chat_script(
+                self._APPLIED_MEMORIES_JS
+                + """
+                if (!button) return [];
+                // The frame script can't see the items' label property directly.
+                return [...button.shadowRoot.querySelectorAll(".memories-list-item")]
+                  .map(item => item.wrappedJSObject.label);
+                """
+            )
+            or []
+        )
+
+    def open_applied_memories(self) -> BasePage:
+        """Click the newest reply's "Memories used" button and wait for its panel."""
+        self.expect(
+            lambda _: self._chat_script(
+                self._APPLIED_MEMORIES_JS
+                + """
+                if (!button) return false;
+                const popover = button.shadowRoot.querySelector(".popover");
+                if (!popover) return false;
+                if (popover.classList.contains("open")) return true;
+                button.shadowRoot.querySelector(".memories-trigger").click();
+                return false;
+                """
+            )
+        )
+        return self
+
     # ── Tool actions ─────────────────────────────────────────────────────
 
     def get_tool_ui_types(self) -> list[str]:
