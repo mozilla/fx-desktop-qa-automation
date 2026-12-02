@@ -74,17 +74,20 @@ class SmartWindowChat(BasePage):
 
     @BasePage.context_chrome
     def _ai_window_script(self, body: str, *args):
-        return self.driver.execute_script(CHAT_DOCUMENT_JS + body, *args)
+        return self.driver.execute_script(
+            CHAT_DOCUMENT_JS + self.js_selectors() + body, *args
+        )
 
     @BasePage.context_chrome
     def _chat_script(self, body: str, *args):
         """
         Run `body`, the inside of an async function, in the chat page and
         return its result (None if the page hasn't loaded). There `content`
-        is the page's window and `args` holds `args`.
+        is the page's window, `args` has the extra arguments and `sel` has this
+        model's selectors.
         """
         result = self.driver.execute_async_script(
-            CHAT_DOCUMENT_JS + _RUN_IN_CHAT, body, list(args)
+            CHAT_DOCUMENT_JS + _RUN_IN_CHAT, self.js_selectors() + body, list(args)
         )
         if "error" in result:
             raise AssertionError(f"Script in the chat page failed: {result['error']}")
