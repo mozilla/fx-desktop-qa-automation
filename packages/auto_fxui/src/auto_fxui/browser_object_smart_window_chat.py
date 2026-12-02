@@ -519,6 +519,8 @@ class SmartWindowChat(BasePage):
             control = self.get_focused_control()
             if control and control != seen[-1]:
                 seen.append(control)
+        if all(name in seen for name in names):
+            return seen
         missing = [name for name in names if name not in seen]
         raise AssertionError(
             f"Tab never reached {missing} in {max_stops} stops: {seen}"
