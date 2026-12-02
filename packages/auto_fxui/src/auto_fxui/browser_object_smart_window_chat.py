@@ -70,28 +70,28 @@ mm.loadFrameScript(
 # holding copies of their chips.
 _SOURCES_JS = r"""
 function sourcesRow() {
-  const chat = content.document.querySelector("ai-chat-content");
+  const chat = content.document.querySelector(sel["chat-content"]);
   const rows = chat && chat.shadowRoot
-    ? chat.shadowRoot.querySelectorAll("chat-assistant-citations") : [];
+    ? chat.shadowRoot.querySelectorAll(sel["sources-row"]) : [];
   return rows.length ? rows[rows.length - 1] : null;
 }
 function moreButton() {
   const row = sourcesRow();
-  return row && row.shadowRoot.querySelector("moz-button.citations-more");
+  return row && row.shadowRoot.querySelector(sel["sources-more-button"]);
 }
 function morePanel() {
   const row = sourcesRow();
-  const panel = row && row.shadowRoot.querySelector("smartwindow-panel-list");
+  const panel = row && row.shadowRoot.querySelector(sel["sources-panel"]);
   return panel && panel.shadowRoot;
 }
 function rowChips() {
   const row = sourcesRow();
-  return row ? [...row.shadowRoot.querySelectorAll(".citations smartwindow-chip")]
-    .filter(chip => !chip.closest("smartwindow-panel-list")) : [];
+  return row ? [...row.shadowRoot.querySelectorAll(sel["sources-row-chip"])]
+    .filter(chip => !chip.closest(sel["sources-panel"])) : [];
 }
 function panelChips() {
   const panel = morePanel();
-  return panel ? [...panel.querySelectorAll("smartwindow-chip")] : [];
+  return panel ? [...panel.querySelectorAll(sel["source-chip"])] : [];
 }
 // Grouped chips stay in the row but are hidden with visibility, which a plain
 // checkVisibility() doesn't count.
@@ -99,7 +99,7 @@ function shows(el) {
   return el.checkVisibility({ visibilityProperty: true, opacityProperty: true });
 }
 function chipLink(chip) {
-  return chip.shadowRoot && chip.shadowRoot.querySelector("a.chip");
+  return chip.shadowRoot && chip.shadowRoot.querySelector(sel["source-chip-link"]);
 }
 // Read from the chip's markup: the frame script can't see its JS properties.
 function chipUrl(chip) {
@@ -107,12 +107,12 @@ function chipUrl(chip) {
   return link ? link.getAttribute("href") : null;
 }
 function chipTitle(chip) {
-  const label = chip.shadowRoot && chip.shadowRoot.querySelector(".chip-label");
+  const label = chip.shadowRoot && chip.shadowRoot.querySelector(sel["source-chip-label"]);
   return label ? label.textContent.trim() : null;
 }
 function describe(chip) {
   const link = chipLink(chip);
-  const icon = chip.shadowRoot && chip.shadowRoot.querySelector("img.chip-icon");
+  const icon = chip.shadowRoot && chip.shadowRoot.querySelector(sel["source-chip-icon"]);
   return {
     title: chipTitle(chip),
     url: chipUrl(chip),
@@ -458,9 +458,9 @@ class SmartWindowChat(BasePage):
         """Report whether the sources row comes after the newest reply's text."""
         return self._sources_script("""
             const row = sourcesRow();
-            const chat = content.document.querySelector("ai-chat-content");
+            const chat = content.document.querySelector(sel["chat-content"]);
             const replies = [...chat.shadowRoot.querySelectorAll(
-              "ai-chat-message[data-message-role='assistant']")];
+              sel["assistant-message"])];
             const reply = replies[replies.length - 1];
             return !!row && !!reply &&
               !!(reply.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING);
@@ -520,7 +520,7 @@ class SmartWindowChat(BasePage):
               el = el.shadowRoot.activeElement;
             }
             const host = el && el.getRootNode().host;
-            return el && el.matches("a.chip") && host.localName === "smartwindow-chip"
+            return el && el.matches(sel["source-chip-link"]) && host.matches(sel["source-chip"])
               ? chipUrl(host) : null;
         """)
 
@@ -572,7 +572,8 @@ class SmartWindowChat(BasePage):
             const svc = Cc["@mozilla.org/accessibilityService;1"]
               .getService(Ci.nsIAccessibilityService);
             const more = moreButton();
-            const button = more && more.shadowRoot && more.shadowRoot.querySelector("button");
+            const button = more && more.shadowRoot &&
+              more.shadowRoot.querySelector(sel["sources-more-inner-button"]);
             if (!button) return null;
             for (let i = 0; i < 50 && !svc.getAccessibleFor(button); i++) {
               await new Promise(r => content.setTimeout(r, 100));
@@ -603,7 +604,7 @@ class SmartWindowChat(BasePage):
               return content.getComputedStyle(content.document.documentElement).backgroundColor;
             }
             return (args[0] ? panelChips() : rowChips())
-              .map(chip => chip.shadowRoot.querySelector(".chip-label"))
+              .map(chip => chip.shadowRoot.querySelector(sel["source-chip-label"]))
               .filter(label => label && shows(label))
               .map(label => ({ color: content.getComputedStyle(label).color,
                                background: background(label) }));
