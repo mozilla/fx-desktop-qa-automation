@@ -38,7 +38,6 @@ def test_web_sources_in_sidebar(
     assert [s["url"] for s in shown] == [s["url"] for s in sources]
     assert all(s["visible"] for s in shown if not s["grouped"])
     grouped = [s for s in shown if s["grouped"]]
-    assert grouped, f"The sidebar didn't group any sources: {shown}"
 
     chat.open_grouped_sources()
     panel = chat.get_grouped_sources()

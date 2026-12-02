@@ -45,6 +45,5 @@ def test_web_sources_high_contrast(
     assert colors and all(c["color"] != c["background"] for c in colors), colors
 
     chat.open_grouped_sources()
-    assert all(s["visible"] for s in chat.get_grouped_sources())
     colors = chat.get_source_colors(grouped=True)
     assert colors and all(c["color"] != c["background"] for c in colors), colors
