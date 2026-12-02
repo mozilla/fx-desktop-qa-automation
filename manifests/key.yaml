@@ -203,7 +203,7 @@ address_bar_and_search:
   test_search_code_google_us:
     comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2081889
     result:
-      linux: pass
+      linux: unstable
       mac: pass
       win: unstable
     splits:
@@ -1479,8 +1479,7 @@ preferences:
     splits:
       - functional2
   test_pages_can_be_translated_with_offer_disabled:
-    comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2097331
-    result: unstable
+    result: pass
     splits:
       - functional2
   test_preferred_language_can_be_added:
@@ -1505,13 +1504,11 @@ preferences:
     splits:
       - functional2
   test_removed_never_translate_sites_can_be_translated:
-    comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2097328
-    result: unstable
+    result: pass
     splits:
       - functional2
   test_speed_up_translation_languages_work:
-    comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2097326
-    result: unstable
+    result: pass
     splits:
       - functional2
   test_spell_check_learn_more_link:
@@ -2107,6 +2104,16 @@ smart_window:
     splits:
       - smart_window
       - functional2
+  test_c3321369_delete_history_entry_from_firefox_view:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_c3321370_delete_older_chat_from_firefox_view:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
   test_c3321887_go_button_dropdown_opens:
     result: pass
     splits:
@@ -2234,6 +2241,11 @@ smart_window:
     splits:
       - smart_window
       - functional2
+  test_c4221379_ask_ai_to_save_memory:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
   test_c4433196_unsupported_tab_action_is_rejected:
     result: pass
     splits:
@@ -2244,6 +2256,16 @@ smart_window:
       - smart_window
       - functional2
   test_c4513494_select_ai_model_during_onboarding:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_c4516864_learn_from_browsing_only_from_onboarding:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_c4516867_dont_learn_from_activity_from_onboarding:
     result: pass
     splits:
       - smart_window
@@ -2406,11 +2428,7 @@ tabs:
     result: covered-in-tree
     splits: []
   test_split_view_context_menu_search_single_tab:
-    comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2094805
-    result:
-      linux: pass
-      mac: flaky
-      win: pass
+    result: pass
     splits:
       - functional2
       - nightly

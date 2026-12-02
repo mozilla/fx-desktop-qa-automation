@@ -56,6 +56,7 @@ def test_removed_never_translate_sites_can_be_translated(
     """
     C3399170 - Websites removed from the 'Never translate these sites' section can be translated.
     """
+    # Instantiate objects
     nav = Navigation(driver)
     translations_panel = TranslationsPanel(driver)
     parts = urlparse(german_page)
