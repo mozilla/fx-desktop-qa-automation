@@ -567,12 +567,13 @@ class BasePage(Page):
     def js_selectors(self) -> str:
         """
         Return a JS statement defining `sel`, each manifest element's CSS
-        selector by element name, to start a script with.
+        selector by element name, to start a script with. Elements with
+        labels are left out: get those from css_selector(name, labels).
         """
         selectors = {
             name: CSS_FORMS[data["strategy"]].format(data["selectorData"])
             for name, data in self.elements.items()
-            if data.get("strategy") in CSS_FORMS
+            if data.get("strategy") in CSS_FORMS and "{" not in data["selectorData"]
         }
         return f"const sel = {json.dumps(selectors)};\n"
 
