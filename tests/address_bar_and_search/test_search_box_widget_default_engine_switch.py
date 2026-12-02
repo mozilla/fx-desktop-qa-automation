@@ -13,7 +13,7 @@ def test_case():
 
 def test_search_box_widget_default_engine_switch(driver: Firefox):
     """
-    C3897534 - Verify that changing the default search engine is reflected into the new search box widget
+    C3897534 - Verify that changing the default engine is reflected into the new search box widget
     """
     # Instantiate objects
     nav = Navigation(driver)
