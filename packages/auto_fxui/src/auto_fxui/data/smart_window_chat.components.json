@@ -1,3 +1,66 @@
 {
-  "context": "chrome"
+  "context": "chrome",
+  "chat-content": {
+    "selectorData": "ai-chat-content",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "The conversation, in the chat page",
+      "location": "about:aichatcontent"
+    }
+  },
+  "tab-confirmation-card": {
+    "selectorData": "ai-website-confirmation",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "The card asking before tabs close, in chat-content's shadow root",
+      "location": "about:aichatcontent"
+    }
+  },
+  "tab-confirmation-row": {
+    "selectorData": "ai-website-select",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "A tab on the card, in its shadow root",
+      "location": "about:aichatcontent"
+    }
+  },
+  "tab-confirmation-checkbox": {
+    "selectorData": "moz-checkbox",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "A tab row's checkbox, in the row's shadow root",
+      "location": "about:aichatcontent"
+    }
+  },
+  "tab-confirmation-checkbox-input": {
+    "selectorData": "input",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "The <input> in the checkbox's shadow root",
+      "location": "about:aichatcontent"
+    }
+  },
+  "tab-confirmation-close-button": {
+    "selectorData": "moz-button.close-button",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "The card's close (cancel) button",
+      "location": "about:aichatcontent"
+    }
+  },
+  "cancelled-label": {
+    "selectorData": "[data-l10n-id='smart-window-cancelled-label']",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "The text shown where a cancelled card was",
+      "location": "about:aichatcontent"
+    }
+  }
 }

@@ -63,9 +63,9 @@ mm.loadFrameScript(
 
 _CARD_JS = """
 function confirmationCard() {
-  const chat = content.document.querySelector("ai-chat-content");
+  const chat = content.document.querySelector(sel["chat-content"]);
   return chat && chat.shadowRoot &&
-    chat.shadowRoot.querySelector("ai-website-confirmation");
+    chat.shadowRoot.querySelector(sel["tab-confirmation-card"]);
 }
 """
 
@@ -437,10 +437,10 @@ class SmartWindowChat(BasePage):
                 + """
                 const card = confirmationCard();
                 if (!card || !card.shadowRoot) return [];
-                return [...card.shadowRoot.querySelectorAll("ai-website-select")]
+                return [...card.shadowRoot.querySelectorAll(sel["tab-confirmation-row"])]
                   .map(row => ({
-                    label: row.shadowRoot.querySelector("moz-checkbox")
-                      .getAttribute("label"),
+                    label: row.shadowRoot?.querySelector(sel["tab-confirmation-checkbox"])
+                      ?.getAttribute("label") ?? "",
                     checked: row.hasAttribute("checked"),
                   }));
             """
@@ -462,11 +462,11 @@ class SmartWindowChat(BasePage):
                 + """
                 const [label] = args;
                 const card = confirmationCard();
-                const row = [...card.shadowRoot.querySelectorAll("ai-website-select")]
-                  .find(r => r.shadowRoot.querySelector("moz-checkbox")
+                const row = [...card.shadowRoot.querySelectorAll(sel["tab-confirmation-row"])]
+                  .find(r => r.shadowRoot.querySelector(sel["tab-confirmation-checkbox"])
                     .getAttribute("label").includes(label));
-                row.shadowRoot.querySelector("moz-checkbox")
-                  .shadowRoot.querySelector("input").click();
+                row.shadowRoot.querySelector(sel["tab-confirmation-checkbox"])
+                  .shadowRoot.querySelector(sel["tab-confirmation-checkbox-input"]).click();
                 """,
                 label,
             )
@@ -487,7 +487,7 @@ class SmartWindowChat(BasePage):
                 + """
                 const card = confirmationCard();
                 const button = card && card.shadowRoot &&
-                  card.shadowRoot.querySelector("moz-button.close-button");
+                  card.shadowRoot.querySelector(sel["tab-confirmation-close-button"]);
                 if (button) button.click();
                 """
             )
@@ -499,10 +499,9 @@ class SmartWindowChat(BasePage):
     def get_cancelled_label(self) -> str | None:
         """Return the text shown where a cancelled card was, or None if there is none."""
         return self._chat_script("""
-            const chat = content.document.querySelector("ai-chat-content");
-            const label = chat && chat.shadowRoot && chat.shadowRoot.querySelector(
-              "[data-l10n-id='smart-window-cancelled-label']"
-            );
+            const chat = content.document.querySelector(sel["chat-content"]);
+            const label = chat && chat.shadowRoot &&
+              chat.shadowRoot.querySelector(sel["cancelled-label"]);
             return label && label.textContent.trim() ? label.textContent.trim() : null;
         """)
 
