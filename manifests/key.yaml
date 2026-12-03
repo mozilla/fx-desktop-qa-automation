@@ -2307,8 +2307,7 @@ tabs:
     splits:
       - functional2
   test_manage_split_view_footer_menu:
-    comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2097323
-    result: unstable
+    result: pass
     splits:
       - functional2
   test_move_multi_selected_tabs:
