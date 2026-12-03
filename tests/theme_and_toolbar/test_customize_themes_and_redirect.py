@@ -70,6 +70,9 @@ def test_alpenglow_theme(driver: Firefox, util: Utilities) -> None:
     current_bg = abt_addons.activate_theme(nav, ALPENGLOW, "", perform_assert=False)
 
     # Hi tolerance for Alpenglow in dark mode, it's just like that
-    assert util.colors_match(current_bg, ALPENGLOW_MAP["light"]) or util.colors_match(
-        current_bg, ALPENGLOW_MAP["dark"], tolerance=0.18
-    )
+    assert any(
+        util.colors_match(current_bg, exp) for exp in ALPENGLOW_MAP["light"]
+    ) or any(
+        util.colors_match(current_bg, exp, tolerance=0.18)
+        for exp in ALPENGLOW_MAP["dark"]
+    ), f"Got {current_bg} for Alpenglow; expected one of {ALPENGLOW_MAP}"
