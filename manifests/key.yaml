@@ -2137,6 +2137,26 @@ smart_window:
     splits:
       - smart_window
       - functional2
+  test_c3349900_onboarding_entry_points_keyboard_accessible:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_c3349903_window_switching_keyboard_accessible:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_c3349906_home_page_keyboard_accessible:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_c3349912_chat_sidebar_keyboard_accessible:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
   test_c3349915_settings_page_keyboard_accessible:
     result: pass
     splits:
@@ -2338,6 +2358,11 @@ smart_window:
     splits:
       - smart_window
       - functional2
+  test_c4516872_onboarding_page_keyboard_accessible:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
 sync_and_fxa:
   test_existing_fxa:
     comment: https://bugzilla.mozilla.org/show_bug.cgi?id=1938362
@@ -2391,8 +2416,7 @@ tabs:
     splits:
       - functional2
   test_manage_split_view_footer_menu:
-    comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2097323
-    result: unstable
+    result: pass
     splits:
       - functional2
   test_move_multi_selected_tabs:

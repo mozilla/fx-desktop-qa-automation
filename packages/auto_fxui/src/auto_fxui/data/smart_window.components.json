@@ -72,5 +72,32 @@
       "description": "Open Link in Smart Window context menu item",
       "location": "Link context menu"
     }
+  },
+  "app-menu-button": {
+    "selectorData": "PanelUI-menu-button",
+    "strategy": "id",
+    "groups": [],
+    "comment": {
+      "description": "The hamburger (app menu) button",
+      "location": "Browser chrome"
+    }
+  },
+  "ask-button-inner": {
+    "selectorData": "smartwindow-ask-button-inner",
+    "strategy": "id",
+    "groups": [],
+    "comment": {
+      "description": "The focusable button inside the Ask button",
+      "location": "Browser chrome"
+    }
+  },
+  "app-menu-new-smart-window": {
+    "selectorData": "appMenu-new-ai-window-button",
+    "strategy": "id",
+    "groups": [],
+    "comment": {
+      "description": "App menu's New Smart Window item",
+      "location": "Browser chrome"
+    }
   }
 }
