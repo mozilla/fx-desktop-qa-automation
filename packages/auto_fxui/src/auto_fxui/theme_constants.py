@@ -37,9 +37,12 @@ THEMES: dict[str, list[str]] = {
 }
 
 # Alpenglow renders differently depending on light / dark mode
-ALPENGLOW_MAP: dict[str, str] = {
-    "light": "rgba(255, 255, 255, 0.76)",
-    "dark": "rgba(40, 29, 78, 0.96)",
+ALPENGLOW_MAP: dict[str, list[str]] = {
+    "light": [
+        "rgba(255, 255, 255, 0.76)",  # the theme's toolbar color, as rendered before nova
+        "rgba(255, 255, 255, 0.56)",  # nova translucent toolbar
+    ],
+    "dark": ["rgba(40, 29, 78, 0.96)"],
 }
 
 # Colors observed for the navigation bar in a private window when
