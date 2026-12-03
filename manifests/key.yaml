@@ -1852,8 +1852,7 @@ security_and_privacy:
     splits:
       - functional2
   test_sidebar_removed_on_end_private_session:
-    comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2097336
-    result: unstable
+    result: pass
     splits:
       - functional2
   test_social_media_trackers_displayed_subpanel:
