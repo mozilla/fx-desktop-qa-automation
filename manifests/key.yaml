@@ -2481,8 +2481,7 @@ tabs:
       - nightly
 theme_and_toolbar:
   test_customize_themes_and_redirect:
-    comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2097320
-    result: unstable
+    result: pass
     splits:
       - smoke
       - exclude_nightly
