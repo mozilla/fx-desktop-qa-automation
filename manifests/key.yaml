@@ -2206,6 +2206,11 @@ smart_window:
     splits:
       - smart_window
       - functional2
+  test_c4120439_search_history_with_assistant:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
   test_c4120443_history_from_home_page:
     result: pass
     splits:
@@ -2471,6 +2476,10 @@ tabs:
       - functional2
       - nightly
   test_split_view_context_menu_two_distant_tabs:
+    result: pass
+    splits:
+      - functional2
+  test_split_view_grouped_and_ungrouped_tabs:
     result: pass
     splits:
       - functional2

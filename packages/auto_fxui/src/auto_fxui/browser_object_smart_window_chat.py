@@ -358,6 +358,57 @@ class SmartWindowChat(BasePage):
         )
         return self
 
+    # ── History results ──────────────────────────────────────────────────
+
+    # A reply's list of history links becomes an ai-chat-grid; this finds the newest.
+    _HISTORY_GRID_JS = """
+        const grids = [];
+        (function walk(root) {
+          for (const el of root.querySelectorAll("*")) {
+            if (el.matches(sel["history-grid"])) grids.push(el);
+            if (el.shadowRoot) walk(el.shadowRoot);
+          }
+        })(content.document);
+        const grid = grids[grids.length - 1];
+        const rows = grid && grid.shadowRoot
+          ? [...grid.shadowRoot.querySelectorAll(sel["history-row"])] : [];
+    """
+
+    def get_history_results(self) -> list[dict]:
+        """Return the pages in the newest history grid, each as {url, title, icon (image loaded)}."""
+        return (
+            self._chat_script(
+                self._HISTORY_GRID_JS
+                + """
+                return rows.map(row => {
+                  const img = row.querySelector(sel["history-row-icon"]);
+                  return {
+                    url: row.getAttribute("href"),
+                    title: row.querySelector(sel["history-row-title"]).textContent.trim(),
+                    icon: !!img && img.complete && img.naturalWidth > 0,
+                  };
+                });
+                """
+            )
+            or []
+        )
+
+    def open_history_result(self, url: str) -> BasePage:
+        """Click the page `url` in the newest history grid."""
+        clicked = self._chat_script(
+            self._HISTORY_GRID_JS
+            + """
+            const row = rows.find(r => r.getAttribute("href") === args[0]);
+            if (!row) return false;
+            row.click();
+            return true;
+            """,
+            url,
+        )
+        if not clicked:
+            raise AssertionError(f"{url} isn't in the history results")
+        return self
+
     # ── Tool actions ─────────────────────────────────────────────────────
 
     def get_tool_ui_types(self) -> list[str]:
