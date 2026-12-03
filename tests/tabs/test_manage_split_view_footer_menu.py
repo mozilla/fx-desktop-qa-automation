@@ -10,7 +10,7 @@ URLS = [
     "https://www.facebook.com/",
 ]
 FIRST_SPLIT = ("Example Domain", "Wikipedia")
-SECOND_SPLIT = ("YouTube", "Facebook")
+SECOND_SPLIT = ("YouTube", "Facebook - log in or sign up")
 
 
 @pytest.fixture()

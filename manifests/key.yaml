@@ -2137,6 +2137,26 @@ smart_window:
     splits:
       - smart_window
       - functional2
+  test_c3349900_onboarding_entry_points_keyboard_accessible:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_c3349903_window_switching_keyboard_accessible:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_c3349906_home_page_keyboard_accessible:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_c3349912_chat_sidebar_keyboard_accessible:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
   test_c3349915_settings_page_keyboard_accessible:
     result: pass
     splits:
@@ -2182,6 +2202,11 @@ smart_window:
       - smart_window
       - functional2
   test_c4062295_smart_window_opens_first_by_default:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_c4120439_search_history_with_assistant:
     result: pass
     splits:
       - smart_window
@@ -2293,6 +2318,11 @@ smart_window:
     splits:
       - smart_window
       - functional2
+  test_c4516872_onboarding_page_keyboard_accessible:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
   test_uk_user_setup:
     comment: Setup check for the uk_user fixture (DTE-5591); no CI split until locale_gb
       exists
@@ -2351,8 +2381,7 @@ tabs:
     splits:
       - functional2
   test_manage_split_view_footer_menu:
-    comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2097323
-    result: unstable
+    result: pass
     splits:
       - functional2
   test_move_multi_selected_tabs:
@@ -2451,6 +2480,10 @@ tabs:
       - functional2
       - nightly
   test_split_view_context_menu_two_distant_tabs:
+    result: pass
+    splits:
+      - functional2
+  test_split_view_grouped_and_ungrouped_tabs:
     result: pass
     splits:
       - functional2
