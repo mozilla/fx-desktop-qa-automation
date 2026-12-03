@@ -2090,11 +2090,11 @@ smart_window:
       - smart_window
       - functional2
   test_c3310316_ai_model_type_displayed_in_settings:
-    result: stable
+    result: pass
     splits:
       - functional2
   test_c3310318_change_ai_model_from_settings:
-    result: stable
+    result: pass
     splits:
       - functional2
   test_c3310319_block_smart_window_from_ai_controls:
@@ -2241,12 +2241,12 @@ smart_window:
 sync_and_fxa:
   test_existing_fxa:
     comment: https://bugzilla.mozilla.org/show_bug.cgi?id=1938362
-    result: pass
+    result: unstable
     splits:
       - functional2
   test_new_fxa:
     comment: https://bugzilla.mozilla.org/show_bug.cgi?id=1938363
-    result: pass
+    result: unstable
     splits:
       - functional2
 tabs:
