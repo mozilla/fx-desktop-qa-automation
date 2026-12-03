@@ -20,7 +20,7 @@
     }
   },
   "split-view-footer-menu-button": {
-    "selectorData": ".split-view-panel-active[column='{column}'] split-view-footer toolbarbutton",
+    "selectorData": ".split-view-panel-active[column='{column}'] address-footer toolbarbutton",
     "strategy": "css",
     "groups": [],
     "comment": {
