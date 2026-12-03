@@ -194,7 +194,11 @@ built_replies.add(
   `SmartWindow.get_stored_memories()` (see `test_c4221379_ask_ai_to_save_memory.py`). Every
   tool result earlier in the conversation counts toward a later prompt's `tool_results`.
 
-`chat_reply()` and `tool_call()` have been tried in Firefox; `search_results()` hasn't yet.
+All three have been tried in Firefox. A web search is three rounds: a `tool_call()` to
+`search_the_web` with a `query`, `search_results()` for that query (Firefox keeps at most three
+results, each with at least 25 characters of `text`), then the `chat_reply()` with
+`tool_results=1`. The `web_search_sources` fixture builds all three and returns the sources, which
+Firefox shows under the reply (see the `test_c42559*` web source tests).
 
 ### Background replies
 
