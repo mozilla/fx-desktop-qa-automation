@@ -193,6 +193,10 @@ built_replies.add(
   the text and lists under "Memories used". Read the ids with
   `SmartWindow.get_stored_memories()` (see `test_c4221379_ask_ai_to_save_memory.py`). Every
   tool result earlier in the conversation counts toward a later prompt's `tool_results`.
+- A reply that lists `search_browsing_history` results as markdown links (`- [title](url)`)
+  shows them as a history grid; read it with `SmartWindowChat.get_history_results()`. Add the
+  history first with `SmartWindow.add_history()` (see
+  `test_c4120439_search_history_with_assistant.py`).
 
 All three have been tried in Firefox. A web search is three rounds: a `tool_call()` to
 `search_the_web` with a `query`, `search_results()` for that query (Firefox keeps at most three

@@ -565,11 +565,7 @@ class BasePage(Page):
         return CSS_FORMS[strategy].format(self.get_selector(name, labels)[1])
 
     def js_selectors(self) -> str:
-        """
-        Return a JS statement defining `sel`, each manifest element's CSS
-        selector by element name, to start a script with. Elements with
-        labels are left out: get those from css_selector(name, labels).
-        """
+        """Return a JS statement defining `sel`: each unlabeled element's CSS selector, by name."""
         selectors = {
             name: CSS_FORMS[data["strategy"]].format(data["selectorData"])
             for name, data in self.elements.items()

@@ -152,5 +152,41 @@
       "description": "The text shown where a cancelled card was",
       "location": "about:aichatcontent"
     }
+  },
+  "history-grid": {
+    "selectorData": "ai-chat-grid",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "The grid a reply's list of history links becomes",
+      "location": "about:aichatcontent"
+    }
+  },
+  "history-row": {
+    "selectorData": "a.history-thumbnail-row",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "A page in history-grid, in its shadow root",
+      "location": "about:aichatcontent"
+    }
+  },
+  "history-row-icon": {
+    "selectorData": "img",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "A history row's thumbnail",
+      "location": "about:aichatcontent"
+    }
+  },
+  "history-row-title": {
+    "selectorData": ".history-thumbnail-title",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "A history row's title",
+      "location": "about:aichatcontent"
+    }
   }
 }
