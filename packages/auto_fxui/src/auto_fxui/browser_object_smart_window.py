@@ -1,4 +1,5 @@
 import logging
+from datetime import datetime
 from typing import Literal
 
 from selenium.common.exceptions import TimeoutException
@@ -9,6 +10,12 @@ from .page_base import BasePage
 AI_WINDOW_MODULE = "moz-src:///browser/components/aiwindow/ui/modules/AIWindow.sys.mjs"
 OPENAI_ENGINE_MODULE = (
     "moz-src:///browser/components/aiwindow/models/openAIEngine.sys.mjs"
+)
+MEMORY_STORE_MODULE = (
+    "moz-src:///browser/components/aiwindow/models/memories/MemoryStore.sys.mjs"
+)
+OLD_MEMORY_STORE_MODULE = (
+    "moz-src:///browser/components/aiwindow/services/MemoryStore.sys.mjs"
 )
 AUTH_PROVIDER_MODULE = (
     "moz-src:///browser/components/aiwindow/models/AuthProvider.sys.mjs"
@@ -105,6 +112,46 @@ class SmartWindow(BasePage):
             )
         self.expect_selected_tab_url_contains("aiwindow/firstrun.html")
         self.expect_first_run_view(True)
+        return self
+
+    @BasePage.context_chrome
+    def get_stored_memories(self) -> list[dict]:
+        """Return Smart Window's saved memories, each with its id and summary."""
+        return self.driver.execute_async_script(
+            f"""
+            const done = arguments[arguments.length - 1];
+            let MemoryStore;
+            try {{
+              ({{ MemoryStore }} = ChromeUtils.importESModule("{MEMORY_STORE_MODULE}"));
+            }} catch {{
+              // Before Firefox 163 the store is under aiwindow/services.
+              ({{ MemoryStore }} = ChromeUtils.importESModule("{OLD_MEMORY_STORE_MODULE}"));
+            }}
+            MemoryStore.getMemories().then(
+              memories => done(memories.map(m => ({{ id: m.id, summary: m.memory_summary }}))),
+              () => done(null)
+            );
+            """
+        )
+
+    @BasePage.context_chrome
+    def add_history(self, pages: dict[str, str], visited_at: datetime) -> BasePage:
+        """Add a history visit at `visited_at` for each page, given as {url: title}."""
+        result = self.driver.execute_async_script(
+            """
+            const [pages, ms, done] = arguments;
+            const { PlacesUtils } = ChromeUtils.importESModule(
+              "resource://gre/modules/PlacesUtils.sys.mjs"
+            );
+            PlacesUtils.history.insertMany(Object.entries(pages).map(
+              ([url, title]) => ({ url, title, visits: [{ date: new Date(ms) }] })))
+              .then(() => done(true), e => done(String(e)));
+            """,
+            pages,
+            int(visited_at.timestamp() * 1000),
+        )
+        if result is not True:
+            raise AssertionError(f"Adding history failed: {result}")
         return self
 
     @BasePage.context_chrome

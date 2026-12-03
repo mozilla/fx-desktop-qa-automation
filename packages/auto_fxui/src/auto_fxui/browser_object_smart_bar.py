@@ -64,13 +64,13 @@ function menuItemIds(list) {
 function resultsView() {
   return deepAll(".urlbarView-results")[0] || null;
 }
-// Every element in the chat document matching `sel`, through all shadow roots.
-function deepAll(sel) {
+// Every element in the chat document matching `selector`, through all shadow roots.
+function deepAll(selector) {
   const hits = [];
   (function walk(node, depth) {
     if (!node || depth > 14) return;
     for (const el of node.querySelectorAll("*")) {
-      if (el.matches && el.matches(sel)) hits.push(el);
+      if (el.matches && el.matches(selector)) hits.push(el);
       if (el.shadowRoot) walk(el.shadowRoot, depth + 1);
     }
   })(aiDoc(), 0);
@@ -142,7 +142,8 @@ class SmartBar(BasePage):
 
     @BasePage.context_chrome
     def _script(self, body: str, *args):
-        return self.driver.execute_script(_TRAVERSE + body, *args)
+        """Run `body` in chrome with the helpers above and `sel` defined."""
+        return self.driver.execute_script(self.js_selectors() + _TRAVERSE + body, *args)
 
     # ── Opening ──────────────────────────────────────────────────────────
 
@@ -760,6 +761,10 @@ class SmartBar(BasePage):
                 "  && focusChain().some(e => e === prosemirror());"
             )
         )
+
+    def focus_editor(self) -> bool:
+        """Put keyboard focus in the Smart Bar's text field; False if it isn't there."""
+        return self._focus_editor()
 
     def tab_to_button(self, name: str, max_stops: int = 15) -> BasePage:
         """Press Tab from the text field until button `name` has focus."""

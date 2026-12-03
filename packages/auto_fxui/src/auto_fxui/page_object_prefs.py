@@ -2104,6 +2104,19 @@ class AboutPrefs(BasePage):
             self.verify_ai_controls_core_elements_visible()
         return self
 
+    def get_ai_feature_states(self) -> dict[str, str]:
+        """Return the state of each AI feature shown on the page, by select id."""
+        return self.driver.execute_script(
+            """
+            return Object.fromEntries(
+              [...document.querySelectorAll(arguments[0])]
+                .filter(el => el.checkVisibility())
+                .map(el => [el.id, el.value])
+            );
+            """,
+            self.css_selector("ai-control-feature-selects"),
+        )
+
     def get_ai_killswitch_state(self) -> bool:
         """
         Get the current state of the AI killswitch toggle.
@@ -2255,6 +2268,20 @@ class AboutPrefs(BasePage):
                 "smart-window-learn-from-browsing-checkbox"
             ).get_property("checked"),
         }
+
+    def open_manage_memories(self) -> BasePage:
+        """Go to Manage memories from the Personalize Smart Window page and wait for it."""
+        self.navigate_to_smart_window_settings(verify=False)
+        self.click_on("smart-window-manage-memories-button")
+        self.element_visible("smart-window-memory-items")
+        return self
+
+    def get_saved_memories(self) -> list[str]:
+        """Return the summary of each memory listed on Manage memories."""
+        return [
+            item.get_property("label")
+            for item in self.get_elements("smart-window-memory-items")
+        ]
 
     def get_smart_window_models(self) -> list[dict]:
         """Describe every AI model offered, in page order."""
