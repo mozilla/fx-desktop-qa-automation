@@ -11,6 +11,9 @@ OPENAI_ENGINE_MODULE = (
     "moz-src:///browser/components/aiwindow/models/openAIEngine.sys.mjs"
 )
 MEMORY_STORE_MODULE = (
+    "moz-src:///browser/components/aiwindow/models/memories/MemoryStore.sys.mjs"
+)
+OLD_MEMORY_STORE_MODULE = (
     "moz-src:///browser/components/aiwindow/services/MemoryStore.sys.mjs"
 )
 AUTH_PROVIDER_MODULE = (
@@ -116,7 +119,13 @@ class SmartWindow(BasePage):
         return self.driver.execute_async_script(
             f"""
             const done = arguments[arguments.length - 1];
-            const {{ MemoryStore }} = ChromeUtils.importESModule("{MEMORY_STORE_MODULE}");
+            let MemoryStore;
+            try {{
+              ({{ MemoryStore }} = ChromeUtils.importESModule("{MEMORY_STORE_MODULE}"));
+            }} catch {{
+              // Before Firefox 163 the store is under aiwindow/services.
+              ({{ MemoryStore }} = ChromeUtils.importESModule("{OLD_MEMORY_STORE_MODULE}"));
+            }}
             MemoryStore.getMemories().then(
               memories => done(memories.map(m => ({{ id: m.id, summary: m.memory_summary }}))),
               () => done(null)
