@@ -1,5 +1,104 @@
 {
   "context": "chrome",
+  "chat-content": {
+    "selectorData": "ai-chat-content",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "The conversation, in the chat page",
+      "location": "about:aichatcontent"
+    }
+  },
+  "assistant-message": {
+    "selectorData": "ai-chat-message[data-message-role='assistant']",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "An assistant reply, in chat-content's shadow root",
+      "location": "about:aichatcontent"
+    }
+  },
+  "sources-row": {
+    "selectorData": "chat-assistant-citations",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "A reply's row of web sources, in chat-content's shadow root",
+      "location": "about:aichatcontent"
+    }
+  },
+  "sources-more-button": {
+    "selectorData": "moz-button.citations-more",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "The row's \"+n more\" button, in the row's shadow root",
+      "location": "about:aichatcontent"
+    }
+  },
+  "sources-more-inner-button": {
+    "selectorData": "button",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "The <button> inside sources-more-button's shadow root",
+      "location": "about:aichatcontent"
+    }
+  },
+  "sources-panel": {
+    "selectorData": "smartwindow-panel-list",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "The \"+n more\" panel of grouped sources, in the row's shadow root",
+      "location": "about:aichatcontent"
+    }
+  },
+  "sources-row-chip": {
+    "selectorData": ".citations smartwindow-chip",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "A source chip in the row (the panel's copies match too)",
+      "location": "about:aichatcontent"
+    }
+  },
+  "source-chip": {
+    "selectorData": "smartwindow-chip",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "A source chip",
+      "location": "about:aichatcontent"
+    }
+  },
+  "source-chip-link": {
+    "selectorData": "a.chip",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "A chip's link, in its shadow root",
+      "location": "about:aichatcontent"
+    }
+  },
+  "source-chip-label": {
+    "selectorData": ".chip-label",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "A chip's title, in its shadow root",
+      "location": "about:aichatcontent"
+    }
+  },
+  "source-chip-icon": {
+    "selectorData": "img.chip-icon",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "A chip's site icon, in its shadow root",
+      "location": "about:aichatcontent"
+    }
+  },
   "history-grid": {
     "selectorData": "ai-chat-grid",
     "strategy": "css",
