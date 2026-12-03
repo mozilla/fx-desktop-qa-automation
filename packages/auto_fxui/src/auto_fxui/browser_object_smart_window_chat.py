@@ -1,7 +1,10 @@
 import re
 
+from selenium.common.exceptions import TimeoutException
+from selenium.webdriver.common.keys import Keys
+
 from .browser_object_smart_bar import SmartBar
-from .browser_object_smart_window import CHAT_DOCUMENT_JS
+from .browser_object_smart_window import AI_WINDOW_MODULE, CHAT_DOCUMENT_JS
 from .page_base import BasePage
 
 # MESSAGE_ROLE.USER and MESSAGE_ROLE.TOOL in the conversation model.
@@ -62,6 +65,84 @@ mm.loadFrameScript(
 """
 
 
+# A reply's web sources are chips in its chat-assistant-citations row. Those
+# that don't fit are grouped behind the row's "+n more" button, in a panel
+# holding copies of their chips.
+_SOURCES_JS = r"""
+function sourcesRow() {
+  const chat = content.document.querySelector(sel["chat-content"]);
+  const rows = chat && chat.shadowRoot
+    ? chat.shadowRoot.querySelectorAll(sel["sources-row"]) : [];
+  return rows.length ? rows[rows.length - 1] : null;
+}
+function moreButton() {
+  const row = sourcesRow();
+  return row && row.shadowRoot.querySelector(sel["sources-more-button"]);
+}
+function morePanel() {
+  const row = sourcesRow();
+  const panel = row && row.shadowRoot.querySelector(sel["sources-panel"]);
+  return panel && panel.shadowRoot;
+}
+function rowChips() {
+  const row = sourcesRow();
+  return row ? [...row.shadowRoot.querySelectorAll(sel["sources-row-chip"])]
+    .filter(chip => !chip.closest(sel["sources-panel"])) : [];
+}
+function panelChips() {
+  const panel = morePanel();
+  return panel ? [...panel.querySelectorAll(sel["source-chip"])] : [];
+}
+// Grouped chips stay in the row but are hidden with visibility, which a plain
+// checkVisibility() doesn't count.
+function shows(el) {
+  return el.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+}
+function chipLink(chip) {
+  return chip.shadowRoot && chip.shadowRoot.querySelector(sel["source-chip-link"]);
+}
+// Read from the chip's markup: the frame script can't see its JS properties.
+function chipUrl(chip) {
+  const link = chipLink(chip);
+  return link ? link.getAttribute("href") : null;
+}
+function chipTitle(chip) {
+  const label = chip.shadowRoot && chip.shadowRoot.querySelector(sel["source-chip-label"]);
+  return label ? label.textContent.trim() : null;
+}
+function describe(chip) {
+  const link = chipLink(chip);
+  const icon = chip.shadowRoot && chip.shadowRoot.querySelector(sel["source-chip-icon"]);
+  return {
+    title: chipTitle(chip),
+    url: chipUrl(chip),
+    grouped: !!(chip.parentElement && chip.parentElement.hasAttribute("data-overflow")),
+    visible: !!link && shows(link),
+    icon: !!icon && icon.complete && icon.naturalWidth > 0 && shows(icon),
+  };
+}
+function findChip(url, inPanel) {
+  return (inPanel ? panelChips() : rowChips()).find(chip => chipUrl(chip) === url);
+}
+// Mouse events synthesized in the chat page take the same path as a user's
+// click, so Firefox picks where to open the link from the button.
+function mouse(el, button) {
+  const r = el.getBoundingClientRect();
+  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const send = (type, buttons) => content.synthesizeMouseEvent
+    ? content.synthesizeMouseEvent(type, x, y, { button, buttons, clickCount: 1 },
+        { isDOMEventSynthesized: true })
+    : content.windowUtils.sendMouseEvent(type, x, y, button, 1, 0);
+  const pressed = [1, 4, 2][button];
+  send("mousedown", pressed);
+  if (button === 2) send("contextmenu", pressed);
+  send("mouseup", 0);
+}
+"""
+
+MOUSE_BUTTONS = {"left": 0, "middle": 1, "right": 2}
+
+
 class SmartWindowChat(BasePage):
     """
     Browser Object Model for the Smart Window's AI chat conversation.
@@ -74,17 +155,20 @@ class SmartWindowChat(BasePage):
 
     @BasePage.context_chrome
     def _ai_window_script(self, body: str, *args):
-        return self.driver.execute_script(CHAT_DOCUMENT_JS + body, *args)
+        return self.driver.execute_script(
+            CHAT_DOCUMENT_JS + self.js_selectors() + body, *args
+        )
 
     @BasePage.context_chrome
     def _chat_script(self, body: str, *args):
         """
         Run `body`, the inside of an async function, in the chat page and
         return its result (None if the page hasn't loaded). There `content`
-        is the page's window and `args` holds `args`.
+        is the page's window, `args` has the extra arguments and `sel` has this
+        model's selectors.
         """
         result = self.driver.execute_async_script(
-            CHAT_DOCUMENT_JS + _RUN_IN_CHAT, body, list(args)
+            CHAT_DOCUMENT_JS + _RUN_IN_CHAT, self.js_selectors() + body, list(args)
         )
         if "error" in result:
             raise AssertionError(f"Script in the chat page failed: {result['error']}")
@@ -188,6 +272,52 @@ class SmartWindowChat(BasePage):
         """Return the newest assistant message's text, or None if there is none."""
         replies = [m["text"] for m in self.get_messages() if m["role"] == "assistant"]
         return replies[-1] if replies else None
+
+    # ── Applied memories ─────────────────────────────────────────────────
+
+    # The newest reply's "Memories used" button, or undefined when that reply
+    # used no memories (Firefox then renders the button without a trigger).
+    _APPLIED_MEMORIES_JS = """
+        const chat = content.document.querySelector("ai-chat-content");
+        const footer = chat && chat.shadowRoot && [...chat.shadowRoot
+          .querySelectorAll("assistant-message-footer")].pop();
+        const last = footer && footer.shadowRoot &&
+          footer.shadowRoot.querySelector("applied-memories-button");
+        const button = last && last.shadowRoot &&
+          last.shadowRoot.querySelector(".memories-trigger") ? last : undefined;
+    """
+
+    def get_applied_memories(self) -> list[str]:
+        """Return the memories the newest reply's "Memories used" panel lists."""
+        return (
+            self._chat_script(
+                self._APPLIED_MEMORIES_JS
+                + """
+                if (!button) return [];
+                // The frame script can't see the items' label property directly.
+                return [...button.shadowRoot.querySelectorAll(".memories-list-item")]
+                  .map(item => item.wrappedJSObject.label);
+                """
+            )
+            or []
+        )
+
+    def open_applied_memories(self) -> BasePage:
+        """Click the newest reply's "Memories used" button and wait for its panel."""
+        self.expect(
+            lambda _: self._chat_script(
+                self._APPLIED_MEMORIES_JS
+                + """
+                if (!button) return false;
+                const popover = button.shadowRoot.querySelector(".popover");
+                if (!popover) return false;
+                if (popover.classList.contains("open")) return true;
+                button.shadowRoot.querySelector(".memories-trigger").click();
+                return false;
+                """
+            )
+        )
+        return self
 
     # ── Tool actions ─────────────────────────────────────────────────────
 
@@ -301,6 +431,238 @@ class SmartWindowChat(BasePage):
         )
         if self.get_last_tool_ui_type() in TAB_ACTION_CONFIRMATIONS:
             self.confirm_action()
+        return self
+
+    # ── Web sources ──────────────────────────────────────────────────────
+
+    def _sources_script(self, body: str, *args):
+        return self._chat_script(_SOURCES_JS + body, *args)
+
+    def get_sources(self) -> list[dict]:
+        """
+        Return the newest reply's web sources, in the row's order.
+
+        Returns
+        -------
+        list[dict]
+            Each with title, url, grouped (behind "+n more" rather than in
+            the row), visible, and icon (its icon has loaded and shows).
+        """
+        return self._sources_script("return rowChips().map(describe);") or []
+
+    def expect_sources(self, count: int) -> BasePage:
+        """Wait until the newest reply shows `count` web sources."""
+        self.expect(lambda _: len(self.get_sources()) == count)
+        return self
+
+    def expect_sources_grouped(self) -> BasePage:
+        """Wait until some sources are grouped behind "+n more" and its label counts them."""
+
+        # The row groups chips after they lay out, a moment after they appear.
+        def _grouped(_) -> bool:
+            grouped = [s for s in self.get_sources() if s["grouped"]]
+            return bool(grouped) and (
+                self.get_grouped_sources_label() == f"+{len(grouped)} more"
+            )
+
+        self.expect(_grouped)
+        return self
+
+    def sources_follow_last_reply(self) -> bool:
+        """Report whether the sources row comes after the newest reply's text."""
+        return self._sources_script("""
+            const row = sourcesRow();
+            const chat = content.document.querySelector(sel["chat-content"]);
+            const replies = [...chat.shadowRoot.querySelectorAll(
+              sel["assistant-message"])];
+            const reply = replies[replies.length - 1];
+            return !!row && !!reply &&
+              !!(reply.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING);
+        """)
+
+    def get_grouped_sources_label(self) -> str | None:
+        """Return the "+n more" button's text, or None while it's hidden."""
+        return self._sources_script("""
+            const more = moreButton();
+            if (!more || more.hasAttribute("data-overflow")) return null;
+            // Fluent fills the text in a moment after the button appears.
+            return more.textContent.trim();
+        """)
+
+    def open_grouped_sources(self) -> BasePage:
+        """Click "+n more" and wait for the panel of grouped sources."""
+        self._sources_script("mouse(moreButton(), 0);")
+        self.expect(
+            lambda _: (
+                (panel := self.get_grouped_sources())
+                and all(s["visible"] for s in panel)
+            )
+        )
+        return self
+
+    def get_grouped_sources(self) -> list[dict]:
+        """Return the sources in the "+n more" panel, described as in get_sources()."""
+        return self._sources_script("return panelChips().map(describe);") or []
+
+    def click_source(
+        self, url: str, button: str = "left", grouped: bool = False
+    ) -> BasePage:
+        """
+        Click the source chip for `url` with `button` ("left", "middle" or
+        "right"). Set `grouped` for a chip in the "+n more" panel.
+        """
+        clicked = self._sources_script(
+            """
+            const chip = findChip(args[0], args[2]);
+            if (!chip) return false;
+            mouse(chipLink(chip), args[1]);
+            return true;
+            """,
+            url,
+            MOUSE_BUTTONS[button],
+            grouped,
+        )
+        if not clicked:
+            raise AssertionError(f"No source chip for {url} (grouped={grouped})")
+        return self
+
+    def get_focused_source(self) -> str | None:
+        """Return the URL of the source chip with keyboard focus, if one has it."""
+        return self._sources_script("""
+            let el = content.document.activeElement;
+            while (el && el.shadowRoot && el.shadowRoot.activeElement) {
+              el = el.shadowRoot.activeElement;
+            }
+            const host = el && el.getRootNode().host;
+            return el && el.matches(sel["source-chip-link"]) && host.matches(sel["source-chip"])
+              ? chipUrl(host) : null;
+        """)
+
+    def tab_to_source(self, max_stops: int = 15) -> str:
+        """
+        Press Shift+Tab from the Smart Bar until a source chip has focus, and
+        return its URL. The sources come before the Smart Bar in tab order.
+        """
+        smart_bar = SmartBar(self.driver)
+        if not smart_bar.focus_editor():
+            raise AssertionError("Smart Bar editor is not available to focus")
+        for _ in range(max_stops):
+            self.perform_key_combo_chrome(Keys.SHIFT, Keys.TAB)
+            try:
+                return self.custom_wait(timeout=1, poll_frequency=0.1).until(
+                    lambda _: self.get_focused_source()
+                )
+            except TimeoutException:
+                continue
+        raise AssertionError(f"Shift+Tab never reached a source in {max_stops} stops")
+
+    def get_source_accessibles(self, grouped: bool = False) -> list[dict]:
+        """
+        Return the role and name assistive technology gets for each source
+        link shown: the row's, or with `grouped` the "+n more" panel's. Starts
+        the accessibility service in the chat page if it isn't running.
+        """
+        return self._sources_script(
+            """
+            const svc = Cc["@mozilla.org/accessibilityService;1"]
+              .getService(Ci.nsIAccessibilityService);
+            const links = (args[0] ? panelChips() : rowChips())
+              .map(chipLink).filter(link => link && shows(link));
+            // The tree is built a moment after the service starts.
+            for (let i = 0; i < 50 && links.some(l => !svc.getAccessibleFor(l)); i++) {
+              await new Promise(r => content.setTimeout(r, 100));
+            }
+            return links.map(link => {
+              const acc = svc.getAccessibleFor(link);
+              return acc ? { role: svc.getStringRole(acc.role), name: acc.name } : null;
+            });
+            """,
+            grouped,
+        )
+
+    def get_grouped_sources_button_accessible(self) -> dict | None:
+        """Return the role and name assistive technology gets for "+n more"."""
+        return self._sources_script("""
+            const svc = Cc["@mozilla.org/accessibilityService;1"]
+              .getService(Ci.nsIAccessibilityService);
+            const more = moreButton();
+            const button = more && more.shadowRoot &&
+              more.shadowRoot.querySelector(sel["sources-more-inner-button"]);
+            if (!button) return null;
+            for (let i = 0; i < 50 && !svc.getAccessibleFor(button); i++) {
+              await new Promise(r => content.setTimeout(r, 100));
+            }
+            const acc = svc.getAccessibleFor(button);
+            return acc ? { role: svc.getStringRole(acc.role), name: acc.name } : null;
+        """)
+
+    def is_forced_colors_active(self) -> bool:
+        """Report whether the chat page is drawn with forced (high contrast) colors."""
+        return self._chat_script(
+            'return content.matchMedia("(forced-colors: active)").matches;'
+        )
+
+    def get_source_colors(self, grouped: bool = False) -> list[dict]:
+        """
+        Return each shown source chip's label color and the color behind it,
+        the first opaque background up the tree.
+        """
+        return self._sources_script(
+            """
+            const opaque = c => c && c !== "transparent" && !/rgba\\(.*,\\s*0\\)$/.test(c);
+            function background(el) {
+              for (let n = el; n; n = n.parentElement || (n.getRootNode() && n.getRootNode().host)) {
+                const c = content.getComputedStyle(n).backgroundColor;
+                if (opaque(c)) return c;
+              }
+              return content.getComputedStyle(content.document.documentElement).backgroundColor;
+            }
+            return (args[0] ? panelChips() : rowChips())
+              .map(chip => chip.shadowRoot.querySelector(sel["source-chip-label"]))
+              .filter(label => label && shows(label))
+              .map(label => ({ color: content.getComputedStyle(label).color,
+                               background: background(label) }));
+            """,
+            grouped,
+        )
+
+    # ── Saved conversations ──────────────────────────────────────────────
+
+    @BasePage.context_chrome
+    def get_saved_conversation_ids(self) -> list[str]:
+        """Return the ids of the conversations in the chat store, newest first."""
+        return self.driver.execute_async_script(
+            f"""
+            const done = arguments[arguments.length - 1];
+            const {{ AIWindow }} = ChromeUtils.importESModule("{AI_WINDOW_MODULE}");
+            AIWindow.chatStore.chatHistoryView(1, 100, "desc")
+              .then(rows => done(rows.map(r => r.convId)));
+            """
+        )
+
+    def expect_saved_conversations(self, count: int) -> BasePage:
+        """Wait until the chat store holds `count` conversations."""
+        self.expect(lambda _: len(self.get_saved_conversation_ids()) == count)
+        return self
+
+    @BasePage.context_chrome
+    def set_conversation_age(self, conversation_id: str, days: int) -> BasePage:
+        """Make a saved conversation's last update `days` days ago."""
+        self.driver.execute_async_script(
+            f"""
+            const [id, days, done] = arguments;
+            const {{ AIWindow }} = ChromeUtils.importESModule("{AI_WINDOW_MODULE}");
+            const then = Date.now() - days * 86400000;
+            AIWindow.chatStore.connection
+              .execute(
+                "UPDATE conversation SET updated_date = :then WHERE conv_id = :id",
+                {{ then, id }}
+              )
+              .then(() => done(true));
+            """,
+            conversation_id,
+            days,
+        )
         return self
 
     # ── URL tokens ───────────────────────────────────────────────────────

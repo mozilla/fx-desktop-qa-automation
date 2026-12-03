@@ -322,6 +322,10 @@ address_bar_and_search:
     splits:
       - functional1
 ai_controls:
+  test_c3262007_block_all_genai_features:
+    result: pass
+    splits:
+      - functional1
   test_c3276002_ai_features_keyboard_accessible:
     test_ai_controls_elements_keyboard_accessible:
       result: pass
@@ -1705,8 +1709,7 @@ security_and_privacy:
     result: covered-in-tree
     splits: []
   test_data_clearance_from_private_window_can_be_canceled:
-    comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2097332
-    result: unstable
+    result: pass
     splits:
       - functional2
   test_detected_blocked_trackers_found:
@@ -2104,6 +2107,16 @@ smart_window:
     splits:
       - smart_window
       - functional2
+  test_c3321369_delete_history_entry_from_firefox_view:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_c3321370_delete_older_chat_from_firefox_view:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
   test_c3321887_go_button_dropdown_opens:
     result: pass
     splits:
@@ -2207,6 +2220,46 @@ smart_window:
       - smart_window
       - functional2
   test_c4220532_ai_model_can_create_tab_group:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_c4221379_ask_ai_to_save_memory:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_c4255868_web_sources_shown_after_reply:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_c4255962_grouped_web_sources_expand:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_c4255965_open_web_sources_in_new_tabs:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_c4255966_web_sources_keyboard_accessible:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_c4255967_web_sources_high_contrast:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_c4255968_web_sources_screen_reader:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_c4255969_web_sources_in_sidebar:
     result: pass
     splits:
       - smart_window

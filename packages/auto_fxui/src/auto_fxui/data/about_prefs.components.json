@@ -2293,6 +2293,26 @@
     "groups": [],
     "shadowParent": "ai-controls-toggle-tile"
   },
+  "ai-controls-description": {
+    "selectorData": "aiControlsDescription",
+    "strategy": "id",
+    "groups": []
+  },
+  "ai-controls-learn-more-link": {
+    "selectorData": "#aiControlsDescription a[support-page='firefox-ai-controls']",
+    "strategy": "css",
+    "groups": []
+  },
+  "ai-controls-blocked-message": {
+    "selectorData": "aiBlockedMessage",
+    "strategy": "id",
+    "groups": []
+  },
+  "ai-control-feature-selects": {
+    "selectorData": "moz-select[id^='aiControl']",
+    "strategy": "css",
+    "groups": []
+  },
   "ai-control-translations-select": {
     "selectorData": "aiControlTranslationsSelect",
     "strategy": "id",
@@ -2711,6 +2731,26 @@
     "comment": {
       "description": "Learn from browsing in Classic and Smart Windows checkbox (moz-checkbox; checked property)",
       "location": "about:preferences#personalizeSmartWindow"
+    }
+  },
+  "smart-window-manage-memories-button": {
+    "selectorData": "manageMemoriesButton",
+    "strategy": "id",
+    "groups": [],
+    "comment": {
+      "description": "Manage memories button, opens the Manage memories subpage",
+      "location": "about:preferences#personalizeSmartWindow"
+    }
+  },
+  "smart-window-memory-items": {
+    "selectorData": "moz-box-item#memory-item",
+    "strategy": "css",
+    "groups": [
+      "doNotCache"
+    ],
+    "comment": {
+      "description": "Each saved memory; its label property is the memory summary",
+      "location": "about:preferences#manageMemories"
     }
   },
   "smart-window-custom-model-fields": {
