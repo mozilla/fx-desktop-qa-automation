@@ -33,23 +33,21 @@ def test_search_code_google_non_us(driver: Firefox):
     context_menu = ContextMenu(driver)
     example = ExamplePage(driver)
 
-    # Google may redirect automated searches to its own /search URL and a CAPTCHA, so
-    # look for the URL Firefox requested among the new ones in history.
-    def assert_search_code(seen: list[str]):
-        new = nav.wait_for_new_history_urls(GOOGLE_SEARCH, seen)
-        clients = [
-            parse_qs(urlparse(url).query).get("client", [None])[0] for url in new
-        ]
-        assert FX_SEARCH_CODE in clients, f"Expected client={FX_SEARCH_CODE} in {new}"
+    # Google may redirect automated searches with a different client, so check the
+    # first request, the one Firefox sent.
+    def assert_search_code():
+        sent = nav.wait_for_requests()[0]
+        client = parse_qs(urlparse(sent).query).get("client")
+        assert client == [FX_SEARCH_CODE], f"Expected client={FX_SEARCH_CODE} in {sent}"
 
     # Search via Awesomebar
-    seen = nav.get_history_urls(GOOGLE_SEARCH)
+    nav.record_requests(GOOGLE_SEARCH)
     nav.search(SEARCH_TERM)
-    assert_search_code(seen)
+    assert_search_code()
     nav.clear_awesome_bar()
 
     # Search via selected text context menu
     example.search_selected_header_via_context_menu()
-    seen = nav.get_history_urls(GOOGLE_SEARCH)
+    nav.record_requests(GOOGLE_SEARCH)
     context_menu.click_and_hide_menu("context-menu-search-selected-text")
-    assert_search_code(seen)
+    assert_search_code()

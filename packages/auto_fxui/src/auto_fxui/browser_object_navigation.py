@@ -1778,30 +1778,39 @@ class Navigation(BasePage):
             return False
 
     @BasePage.context_chrome
-    def get_history_urls(self, prefix: str) -> list[str]:
-        """Return the URLs in history that start with `prefix`, redirect sources included."""
-        return self.driver.execute_async_script(
+    def record_requests(self, prefix: str) -> BasePage:
+        """Start recording the URLs of HTTP requests that start with `prefix`, forgetting earlier ones."""
+        # The observer sees each request as Firefox sends it, before any server redirect.
+        self.driver.execute_script(
             """
-            const [prefix, done] = arguments;
-            const { PlacesUtils } = ChromeUtils.importESModule(
-              "resource://gre/modules/PlacesUtils.sys.mjs"
-            );
-            PlacesUtils.promiseDBConnection()
-              .then(db => db.execute(
-                "SELECT url FROM moz_places WHERE substr(url, 1, length(:prefix)) = :prefix",
-                { prefix }
-              ))
-              .then(rows => done(rows.map(row => row.getResultByName("url"))))
-              .catch(() => done([]));
+            const [prefix] = arguments;
+            if (!window.starfoxRequests) {
+              window.starfoxRequests = { prefix, urls: [] };
+              Services.obs.addObserver(
+                subject => {
+                  const url = subject.QueryInterface(Ci.nsIChannel).URI.spec;
+                  if (url.startsWith(window.starfoxRequests.prefix)) {
+                    window.starfoxRequests.urls.push(url);
+                  }
+                },
+                "http-on-modify-request"
+              );
+            }
+            window.starfoxRequests.prefix = prefix;
+            window.starfoxRequests.urls = [];
             """,
             prefix,
         )
+        return self
 
-    def wait_for_new_history_urls(self, prefix: str, seen: list[str]) -> list[str]:
-        """Wait until history has URLs starting with `prefix` that aren't in `seen`, and return them."""
+    @BasePage.context_chrome
+    def wait_for_requests(self) -> list[str]:
+        """Wait until a request has been recorded since record_requests(), and return them in order."""
         return self.wait.until(
-            lambda _: [url for url in self.get_history_urls(prefix) if url not in seen],
-            message=f"No new {prefix} URL was added to history",
+            lambda _: self.driver.execute_script(
+                "return window.starfoxRequests ? window.starfoxRequests.urls : [];"
+            ),
+            message="No matching request was recorded",
         )
 
     @BasePage.context_chrome
