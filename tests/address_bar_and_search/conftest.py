@@ -45,7 +45,7 @@ def add_to_prefs_list():
     return []
 
 
-# search-config-v3 (Firefox 2026-11-24, bug 2063293) gives Google codes per OS and entry point.
+# search-config-v3 gives Google codes per OS and entry point.
 V3_OS_NAMES = {"Windows": "windows", "Darwin": "macos", "Linux": "linux"}
 
 
