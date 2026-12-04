@@ -1138,7 +1138,6 @@ password_manager:
     splits: []
 pdf_viewer:
   test_add_image_pdf:
-    comment: https://bugzilla.mozilla.org/show_bug.cgi?id=1983852
     result: pass
     splits:
       - functional2
