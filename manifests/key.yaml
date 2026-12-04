@@ -322,6 +322,10 @@ address_bar_and_search:
     splits:
       - functional1
 ai_controls:
+  test_c3262007_block_all_genai_features:
+    result: pass
+    splits:
+      - functional1
   test_c3276002_ai_features_keyboard_accessible:
     test_ai_controls_elements_keyboard_accessible:
       result: pass
@@ -1705,8 +1709,7 @@ security_and_privacy:
     result: covered-in-tree
     splits: []
   test_data_clearance_from_private_window_can_be_canceled:
-    comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2097332
-    result: unstable
+    result: pass
     splits:
       - functional2
   test_detected_blocked_trackers_found:
@@ -1850,8 +1853,7 @@ security_and_privacy:
     splits:
       - functional2
   test_sidebar_removed_on_end_private_session:
-    comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2097336
-    result: unstable
+    result: pass
     splits:
       - functional2
   test_social_media_trackers_displayed_subpanel:
@@ -2134,6 +2136,26 @@ smart_window:
     splits:
       - smart_window
       - functional2
+  test_c3349900_onboarding_entry_points_keyboard_accessible:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_c3349903_window_switching_keyboard_accessible:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_c3349906_home_page_keyboard_accessible:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_c3349912_chat_sidebar_keyboard_accessible:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
   test_c3349915_settings_page_keyboard_accessible:
     result: pass
     splits:
@@ -2188,6 +2210,11 @@ smart_window:
     splits:
       - smart_window
       - functional2
+  test_c4120439_search_history_with_assistant:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
   test_c4120443_history_from_home_page:
     result: pass
     splits:
@@ -2221,6 +2248,11 @@ smart_window:
     splits:
       - smart_window
       - functional2
+  test_c4120780_cancel_closing_tabs:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
   test_c4220532_ai_model_can_create_tab_group:
     result: pass
     splits:
@@ -2231,11 +2263,91 @@ smart_window:
     splits:
       - smart_window
       - functional2
+  test_c4228476_create_group_from_suggested_groups:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_c4228478_undo_last_created_tab_group:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_c4255868_web_sources_shown_after_reply:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_c4255962_grouped_web_sources_expand:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_c4255965_open_web_sources_in_new_tabs:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_c4255966_web_sources_keyboard_accessible:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_c4255967_web_sources_high_contrast:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_c4255968_web_sources_screen_reader:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_c4255969_web_sources_in_sidebar:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_c4433178_close_tab_without_confirmation:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_c4433183_close_tab_with_no_match:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_c4433184_close_pinned_tab_needs_confirmation:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_c4433186_closing_all_tabs_needs_confirmation:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_c4433191_only_checked_tab_closes:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_c4433195_classic_window_tabs_untouched:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
   test_c4433196_unsupported_tab_action_is_rejected:
     result: pass
     splits:
       - functional2
   test_c4438277_group_related_tabs:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_c4438278_undo_grouping_tabs:
     result: pass
     splits:
       - smart_window
@@ -2260,6 +2372,16 @@ smart_window:
     splits:
       - smart_window
       - functional2
+  test_c4516872_onboarding_page_keyboard_accessible:
+    result: pass
+    splits:
+      - smart_window
+      - functional2
+  test_uk_user_setup:
+    comment: Setup check for the uk_user fixture (DTE-5591); no CI split until locale_gb
+      exists
+    result: pass
+    splits: []
 sync_and_fxa:
   test_existing_fxa:
     comment: https://bugzilla.mozilla.org/show_bug.cgi?id=1938362
@@ -2313,8 +2435,7 @@ tabs:
     splits:
       - functional2
   test_manage_split_view_footer_menu:
-    comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2097323
-    result: unstable
+    result: pass
     splits:
       - functional2
   test_move_multi_selected_tabs:
@@ -2416,6 +2537,10 @@ tabs:
     result: pass
     splits:
       - functional2
+  test_split_view_grouped_and_ungrouped_tabs:
+    result: pass
+    splits:
+      - functional2
   test_split_view_open_in_split_view_context_menu:
     result: pass
     splits:
@@ -2440,8 +2565,7 @@ tabs:
       - nightly
 theme_and_toolbar:
   test_customize_themes_and_redirect:
-    comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2097320
-    result: unstable
+    result: pass
     splits:
       - smoke
       - exclude_nightly

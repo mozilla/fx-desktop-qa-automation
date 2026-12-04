@@ -193,8 +193,16 @@ built_replies.add(
   the text and lists under "Memories used". Read the ids with
   `SmartWindow.get_stored_memories()` (see `test_c4221379_ask_ai_to_save_memory.py`). Every
   tool result earlier in the conversation counts toward a later prompt's `tool_results`.
+- A reply that lists `search_browsing_history` results as markdown links (`- [title](url)`)
+  shows them as a history grid; read it with `SmartWindowChat.get_history_results()`. Add the
+  history first with `SmartWindow.add_history()` (see
+  `test_c4120439_search_history_with_assistant.py`).
 
-`chat_reply()` and `tool_call()` have been tried in Firefox; `search_results()` hasn't yet.
+All three have been tried in Firefox. A web search is three rounds: a `tool_call()` to
+`search_the_web` with a `query`, `search_results()` for that query (Firefox keeps at most three
+results, each with at least 25 characters of `text`), then the `chat_reply()` with
+`tool_results=1`. The `web_search_sources` fixture builds all three and returns the sources, which
+Firefox shows under the reply (see the `test_c42559*` web source tests).
 
 ### Background replies
 
@@ -233,6 +241,14 @@ that did nothing, not as a test error.
   with purpose `chat`) match on prompt and tool round, searches on their query, and everything
   else is a background request (title generation, conversation starters...), matched on its
   purpose, and on its `response_format` schema name where a recorded or built reply has one.
+- **Request bodies.** `mock_server.request_bodies(purpose="chat")` returns the full body of each
+  request Firefox sent, such as the system prompt's `Locale: en-GB` line. They live only in the
+  served list, never in recordings.
+- **UK user.** `@pytest.mark.usefixtures("uk_user")` installs the Nightly en-GB language pack,
+  pins `browser.search.region` to GB (region detection off) and restarts Firefox. The test must
+  override `fxa_env` to `None`. It skips on Beta and Release, and the restart drops anything
+  set up earlier, so it runs before `smart_window_chat`. `get_locale_state(driver)` reads the
+  app locale and `Region.home`. See `test_uk_user_setup.py`.
 - **Missing entries.** A missing chat or search entry fails the test. A missing background entry
   gets a 503 error; Firefox carries on and the test isn't failed.
 - **Firefox versions.** CI tests Firefox Beta, while recordings are often made with Nightly.

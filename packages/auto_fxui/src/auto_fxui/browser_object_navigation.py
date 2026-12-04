@@ -1781,7 +1781,10 @@ class Navigation(BasePage):
     def end_private_session(self) -> BasePage:
         """Click 'End Private Session' toolbar button then confirm with 'Delete session data'."""
         self.click_on("end-private-session-button")
-        self.click_on("delete-session-data-button")
+        self.element_clickable("delete-session-data-button")
+        self.actions.move_to_element(
+            self.get_element("delete-session-data-button")
+        ).click().perform()
         return self
 
     @BasePage.context_chrome
