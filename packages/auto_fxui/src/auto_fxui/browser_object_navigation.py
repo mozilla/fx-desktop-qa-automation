@@ -1778,6 +1778,32 @@ class Navigation(BasePage):
             return False
 
     @BasePage.context_chrome
+    def get_history_urls(self, prefix: str) -> list[str]:
+        """Return the URLs in history that start with `prefix`, redirect sources included."""
+        return self.driver.execute_async_script(
+            """
+            const [prefix, done] = arguments;
+            const { PlacesUtils } = ChromeUtils.importESModule(
+              "resource://gre/modules/PlacesUtils.sys.mjs"
+            );
+            PlacesUtils.promiseDBConnection()
+              .then(db => db.execute(
+                "SELECT url FROM moz_places WHERE substr(url, 1, length(:prefix)) = :prefix",
+                { prefix }
+              ))
+              .then(rows => done(rows.map(row => row.getResultByName("url"))));
+            """,
+            prefix,
+        )
+
+    def wait_for_new_history_urls(self, prefix: str, seen: list[str]) -> list[str]:
+        """Wait until history has URLs starting with `prefix` that aren't in `seen`, and return them."""
+        return self.wait.until(
+            lambda _: [url for url in self.get_history_urls(prefix) if url not in seen],
+            message=f"No new {prefix} URL was added to history",
+        )
+
+    @BasePage.context_chrome
     def end_private_session(self) -> BasePage:
         """Click 'End Private Session' toolbar button then confirm with 'Delete session data'."""
         self.click_on("end-private-session-button")

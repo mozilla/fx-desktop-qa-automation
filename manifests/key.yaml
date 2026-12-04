@@ -197,15 +197,11 @@ address_bar_and_search:
       - functional1
       - nightly
   test_search_code_google_non_us:
-    result: flaky
+    result: pass
     splits:
       - smoke
   test_search_code_google_us:
-    comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2081889
-    result:
-      linux: unstable
-      mac: pass
-      win: unstable
+    result: pass
     splits:
       - smoke
       - ci-extended
