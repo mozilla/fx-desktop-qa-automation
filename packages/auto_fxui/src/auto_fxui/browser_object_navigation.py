@@ -1804,13 +1804,34 @@ class Navigation(BasePage):
         return self
 
     @BasePage.context_chrome
-    def wait_for_requests(self) -> list[str]:
-        """Wait until a request has been recorded since record_requests(), and return them in order."""
-        return self.wait.until(
-            lambda _: self.driver.execute_script(
+    def wait_for_requests(self, until_prefix: str = "") -> list[str]:
+        """
+        Wait until a request starting with `until_prefix` has been recorded since
+        record_requests(), and return all recorded URLs in order.
+        """
+
+        def _recorded(_) -> list[str]:
+            urls = self.driver.execute_script(
                 "return window.starfoxRequests ? window.starfoxRequests.urls : [];"
-            ),
-            message="No matching request was recorded",
+            )
+            return urls if any(u.startswith(until_prefix) for u in urls) else []
+
+        return self.wait.until(
+            _recorded, message=f"No request starting with {until_prefix} was recorded"
+        )
+
+    @BasePage.context_chrome
+    def get_search_submission(self, term: str) -> str:
+        """Return the URL the default search engine builds for `term`."""
+        return self.driver.execute_async_script(
+            """
+            const [term, done] = arguments;
+            const { SearchService } = ChromeUtils.importESModule(
+              "moz-src:///toolkit/components/search/SearchService.sys.mjs"
+            );
+            SearchService.getDefault().then(e => done(e.getSubmission(term).uri.spec));
+            """,
+            term,
         )
 
     @BasePage.context_chrome
