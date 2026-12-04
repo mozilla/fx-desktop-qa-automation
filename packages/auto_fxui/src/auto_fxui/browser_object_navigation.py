@@ -1791,7 +1791,8 @@ class Navigation(BasePage):
                 "SELECT url FROM moz_places WHERE substr(url, 1, length(:prefix)) = :prefix",
                 { prefix }
               ))
-              .then(rows => done(rows.map(row => row.getResultByName("url"))));
+              .then(rows => done(rows.map(row => row.getResultByName("url"))))
+              .catch(() => done([]));
             """,
             prefix,
         )
