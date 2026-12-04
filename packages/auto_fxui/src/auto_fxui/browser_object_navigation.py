@@ -1805,10 +1805,7 @@ class Navigation(BasePage):
 
     @BasePage.context_chrome
     def wait_for_requests(self, until_prefix: str = "") -> list[str]:
-        """
-        Wait until a request starting with `until_prefix` has been recorded since
-        record_requests(), and return all recorded URLs in order.
-        """
+        """Wait until a request starting with `until_prefix` is recorded and return all recorded URLs."""
 
         def _recorded(_) -> list[str]:
             urls = self.driver.execute_script(
@@ -1829,7 +1826,7 @@ class Navigation(BasePage):
             const { SearchService } = ChromeUtils.importESModule(
               "moz-src:///toolkit/components/search/SearchService.sys.mjs"
             );
-            SearchService.getDefault().then(e => done(e.getSubmission(term).uri.spec));
+            SearchService.getDefault().then(e => done(e.getSubmission(term).uri.spec)).catch(() => done(""));
             """,
             term,
         )
