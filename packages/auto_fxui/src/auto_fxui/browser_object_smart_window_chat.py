@@ -305,6 +305,7 @@ class SmartWindowChat(BasePage):
         """
         shown = []
         sent = self.get_sent_count()
+
         def _drawn(_) -> bool:
             shown[:] = self._read_messages()
             users = sum(m["role"] == "user" for m in shown)

@@ -202,10 +202,7 @@ address_bar_and_search:
       - smoke
   test_search_code_google_us:
     comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2081889
-    result:
-      linux: unstable
-      mac: pass
-      win: unstable
+    result: unstable
     splits:
       - smoke
       - ci-extended
