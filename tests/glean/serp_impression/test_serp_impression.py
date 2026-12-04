@@ -12,7 +12,7 @@ from tests.glean.flows import (
     run_action,
     run_entry,
 )
-from tests.glean.utils import load_cases, skip_if_unstable
+from tests.glean.utils import expected_for_platform, load_cases, skip_if_unstable
 
 data = load_cases(__file__)
 METRIC = data["metric"]
@@ -64,7 +64,7 @@ def test_serp_impression(driver: Firefox, case: dict):
         run_entry(driver, case["entry"], search_term, params)
         run_action(driver, case.get("action"), params)
 
-        glean.poll_glean_metric(METRIC, case["expected"])
+        glean.poll_glean_metric(METRIC, expected_for_platform(case["expected"]))
     except Exception:
         block_if_bot_challenge(driver)
         if case.get("action") == "open_in_new_tab":
