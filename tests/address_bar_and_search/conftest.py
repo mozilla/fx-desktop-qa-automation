@@ -45,6 +45,32 @@ def add_to_prefs_list():
     return []
 
 
+# search-config-v3 gives Google codes per OS and entry point.
+V3_OS_NAMES = {"Windows": "windows", "Darwin": "macos", "Linux": "linux"}
+
+
+@pytest.fixture()
+def google_search_codes(driver, sys_platform):
+    """Return a function giving the expected Google client codes for a search region."""
+
+    def codes(region: str) -> dict[str, str]:
+        with driver.context(driver.CONTEXT_CHROME):
+            v3 = driver.execute_script(
+                "return Services.prefs.getBoolPref("
+                "'browser.search.configV3.featureGate', false);"
+            )
+        if v3:
+            os_name = V3_OS_NAMES[sys_platform]
+            return {
+                "address_bar": f"{os_name}-firefox-o-re",
+                "context_menu": f"{os_name}-firefox-cm-re",
+            }
+        code = "firefox-b-1-d" if region == "US" else "firefox-b-d"
+        return {"address_bar": code, "context_menu": code}
+
+    return codes
+
+
 @pytest.fixture()
 def search_modes():
     return {
