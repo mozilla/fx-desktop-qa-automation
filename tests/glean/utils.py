@@ -30,3 +30,14 @@ def skip_if_unstable(case: dict) -> None:
         reason = reason.get(sysname())
     if reason:
         pytest.skip(f"Unstable case: {reason}")
+
+
+def expected_for_platform(expected: dict) -> dict:
+    """
+    Return `expected` with each platform-keyed value ({"win": ..., "mac": ...,
+    "linux": ...}) replaced by the value for the current platform.
+    """
+    return {
+        key: value.get(sysname()) if isinstance(value, dict) else value
+        for key, value in expected.items()
+    }
