@@ -158,7 +158,8 @@ The model only sees each tab's title and a URL token built from the host and pat
 ## Record or build?
 
 Instead of recording, a test can write the model's replies in code with the builders in
-`modules/classes/recording.py`: `chat_reply()`, `tool_call()` and `search_results()`.
+`modules/classes/recording.py`: `chat_reply()`, `tool_call()`, `search_results()` and
+`background_reply()`.
 
 - **Record** when the case says "the model does X". You test Firefox against real model
   behaviour.
@@ -188,8 +189,44 @@ built_replies.add(
   `test_c4433196_unsupported_tab_action_is_rejected.py`).
 - `SmartWindowChat.get_tool_results(name)` returns what Firefox sent back to the model for a
   tool.
+- A reply marks the memories it used with `§existing_memory: <id>§`, which Firefox removes from
+  the text and lists under "Memories used". Read the ids with
+  `SmartWindow.get_stored_memories()` (see `test_c4221379_ask_ai_to_save_memory.py`). Every
+  tool result earlier in the conversation counts toward a later prompt's `tool_results`.
+- A reply that lists `search_browsing_history` results as markdown links (`- [title](url)`)
+  shows them as a history grid; read it with `SmartWindowChat.get_history_results()`. Add the
+  history first with `SmartWindow.add_history()` (see
+  `test_c4120439_search_history_with_assistant.py`).
 
-`chat_reply()` and `tool_call()` have been tried in Firefox; `search_results()` hasn't yet.
+All three have been tried in Firefox. A web search is three rounds: a `tool_call()` to
+`search_the_web` with a `query`, `search_results()` for that query (Firefox keeps at most three
+results, each with at least 25 characters of `text`), then the `chat_reply()` with
+`tool_results=1`. The `web_search_sources` fixture builds all three and returns the sources, which
+Firefox shows under the reply (see the `test_c42559*` web source tests).
+
+### Background replies
+
+Features other than the chat (memories, monitors, the AI tab, Smart Form Fill, title generation)
+send non-streamed requests that carry a `purpose` header. `background_reply(purpose, content,
+schema=None)` builds the answer; `content` is text, or a dict sent as JSON for features that ask
+for structured output.
+
+| Feature | `purpose` |
+|---|---|
+| Memories | `memory-generation` |
+| Monitor | `monitor` |
+| AI tab | `aitab` |
+| Smart Form Fill | `smart-form-fill` |
+| Chat title | `title-generation` |
+| Conversation starters | `convo-starters-sidebar` |
+
+A reply with no `schema` answers every request of its purpose. Smart Form Fill sends three
+(`SmartFormFillFieldClassification`, `SmartFormFillRelevantTabs`, `SmartFormFillFormValues`), and
+monitors and memories send more than one too. Set `schema` to the name Firefox gives the
+response format to answer one of them; the mock server reads it from the request's
+`response_format`. A schema-specific reply wins over a plain one. Firefox doesn't fail on a
+background request nobody answered (it gets a 503), so a missing reply shows up as a feature
+that did nothing, not as a test error.
 
 ## How it works
 
@@ -203,7 +240,7 @@ built_replies.add(
 - **Matching.** Each request is reduced to a short summary. Chat messages (streamed requests
   with purpose `chat`) match on prompt and tool round, searches on their query, and everything
   else is a background request (title generation, conversation starters...), matched on its
-  purpose alone.
+  purpose, and on its `response_format` schema name where a recorded or built reply has one.
 - **Missing entries.** A missing chat or search entry fails the test. A missing background entry
   gets a 503 error; Firefox carries on and the test isn't failed.
 - **Firefox versions.** CI tests Firefox Beta, while recordings are often made with Nightly.

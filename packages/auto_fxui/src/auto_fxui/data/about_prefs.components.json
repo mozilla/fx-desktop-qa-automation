@@ -2293,6 +2293,26 @@
     "groups": [],
     "shadowParent": "ai-controls-toggle-tile"
   },
+  "ai-controls-description": {
+    "selectorData": "aiControlsDescription",
+    "strategy": "id",
+    "groups": []
+  },
+  "ai-controls-learn-more-link": {
+    "selectorData": "#aiControlsDescription a[support-page='firefox-ai-controls']",
+    "strategy": "css",
+    "groups": []
+  },
+  "ai-controls-blocked-message": {
+    "selectorData": "aiBlockedMessage",
+    "strategy": "id",
+    "groups": []
+  },
+  "ai-control-feature-selects": {
+    "selectorData": "moz-select[id^='aiControl']",
+    "strategy": "css",
+    "groups": []
+  },
   "ai-control-translations-select": {
     "selectorData": "aiControlTranslationsSelect",
     "strategy": "id",
@@ -2651,7 +2671,7 @@
     }
   },
   "smart-window-model-section": {
-    "selectorData": "[data-l10n-id='smart-window-model-section']",
+    "selectorData": "[data-l10n-id^='smart-window-model-section']",
     "strategy": "css",
     "groups": [],
     "comment": {
@@ -2682,7 +2702,7 @@
     "strategy": "css",
     "groups": [],
     "comment": {
-      "description": "One AI model radio by l10n id, e.g. smart-window-model-fast-v2",
+      "description": "One AI model radio by l10n id, e.g. smart-window-model-gemini",
       "location": "about:preferences#personalizeSmartWindow"
     }
   },
@@ -2693,6 +2713,44 @@
     "comment": {
       "description": "Make Smart Window the default window checkbox",
       "location": "about:preferences#personalizeSmartWindow"
+    }
+  },
+  "smart-window-learn-from-chats-checkbox": {
+    "selectorData": "learnFromChatActivity",
+    "strategy": "id",
+    "groups": [],
+    "comment": {
+      "description": "Learn from chats in Smart Window checkbox (moz-checkbox; checked property)",
+      "location": "about:preferences#personalizeSmartWindow"
+    }
+  },
+  "smart-window-learn-from-browsing-checkbox": {
+    "selectorData": "learnFromBrowsingActivity",
+    "strategy": "id",
+    "groups": [],
+    "comment": {
+      "description": "Learn from browsing in Classic and Smart Windows checkbox (moz-checkbox; checked property)",
+      "location": "about:preferences#personalizeSmartWindow"
+    }
+  },
+  "smart-window-manage-memories-button": {
+    "selectorData": "manageMemoriesButton",
+    "strategy": "id",
+    "groups": [],
+    "comment": {
+      "description": "Manage memories button, opens the Manage memories subpage",
+      "location": "about:preferences#personalizeSmartWindow"
+    }
+  },
+  "smart-window-memory-items": {
+    "selectorData": "moz-box-item#memory-item",
+    "strategy": "css",
+    "groups": [
+      "doNotCache"
+    ],
+    "comment": {
+      "description": "Each saved memory; its label property is the memory summary",
+      "location": "about:preferences#manageMemories"
     }
   },
   "smart-window-custom-model-fields": {

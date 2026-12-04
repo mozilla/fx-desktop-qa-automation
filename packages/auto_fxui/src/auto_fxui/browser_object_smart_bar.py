@@ -64,13 +64,13 @@ function menuItemIds(list) {
 function resultsView() {
   return deepAll(".urlbarView-results")[0] || null;
 }
-// Every element in the chat document matching `sel`, through all shadow roots.
-function deepAll(sel) {
+// Every element in the chat document matching `selector`, through all shadow roots.
+function deepAll(selector) {
   const hits = [];
   (function walk(node, depth) {
     if (!node || depth > 14) return;
     for (const el of node.querySelectorAll("*")) {
-      if (el.matches && el.matches(sel)) hits.push(el);
+      if (el.matches && el.matches(selector)) hits.push(el);
       if (el.shadowRoot) walk(el.shadowRoot, depth + 1);
     }
   })(aiDoc(), 0);
@@ -142,7 +142,8 @@ class SmartBar(BasePage):
 
     @BasePage.context_chrome
     def _script(self, body: str, *args):
-        return self.driver.execute_script(_TRAVERSE + body, *args)
+        """Run `body` in chrome with the helpers above and `sel` defined."""
+        return self.driver.execute_script(self.js_selectors() + _TRAVERSE + body, *args)
 
     # ── Opening ──────────────────────────────────────────────────────────
 
@@ -761,6 +762,10 @@ class SmartBar(BasePage):
             )
         )
 
+    def focus_editor(self) -> bool:
+        """Put keyboard focus in the Smart Bar's text field; False if it isn't there."""
+        return self._focus_editor()
+
     def tab_to_button(self, name: str, max_stops: int = 15) -> BasePage:
         """Press Tab from the text field until button `name` has focus."""
         if not self._focus_editor():
@@ -813,3 +818,43 @@ class SmartBar(BasePage):
         self.perform_key_combo_chrome(Keys.ENTER)
         self.expect_action_menu_open(False)
         return self
+
+    # ── Home page keyboard ───────────────────────────────────────────────
+
+    def get_home_prompt_labels(self) -> list[str]:
+        """Return the labels of the prompt buttons on the Home page, in order."""
+        return self._script(
+            "return deepAll(sel['home-prompt-button']).map(b => b.label || b.textContent.trim());"
+        )
+
+    def get_focused_home_prompt(self) -> int | None:
+        """Return the index of the Home page prompt button with keyboard focus, or None."""
+        index = self._script(
+            "const chain = focusChain();"
+            "return deepAll(sel['home-prompt-button']).findIndex(b => chain.includes(b));"
+        )
+        return None if index < 0 else index
+
+    def _tab_until(self, reached, description: str, max_stops: int = 25) -> BasePage:
+        """Press Tab from the text field until `reached()` is true."""
+        if not self._focus_editor():
+            raise AssertionError("Smart Bar editor is not available to focus")
+        for _ in range(max_stops):
+            if reached():
+                return self
+            self.perform_key_combo_chrome(Keys.TAB)
+            try:
+                self.custom_wait(timeout=1, poll_frequency=0.1).until(
+                    lambda _: reached()
+                )
+            except TimeoutException:
+                pass
+        if reached():
+            return self
+        raise AssertionError(f"Tab never reached {description} in {max_stops} stops")
+
+    def tab_to_home_prompt(self, index: int) -> BasePage:
+        """Press Tab from the text field until Home page prompt button `index` has focus."""
+        return self._tab_until(
+            lambda: self.get_focused_home_prompt() == index, f"prompt {index}"
+        )
