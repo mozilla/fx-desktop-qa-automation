@@ -207,10 +207,7 @@ address_bar_and_search:
       - ci-extended
   test_search_engine_result_page_load_on_reload:
     comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2054122
-    result:
-      linux: unstable
-      mac: pass
-      win: unstable
+    result: unstable
     splits:
       - functional1
   test_search_engine_selection_work:
@@ -1139,7 +1136,7 @@ pdf_viewer:
   test_add_image_pdf:
     result: pass
     splits:
-      - functional2
+      - functional1
   test_download_pdf_data:
     result: covered-in-tree
     splits: []
@@ -1149,32 +1146,32 @@ pdf_viewer:
   test_download_triggered_on_content_disposition_attachment:
     result: pass
     splits:
-      - functional2
+      - functional1
   test_open_pdf_in_FF:
     result: covered-in-tree
     splits: []
   test_pdf_checkbox_functionality:
     result: pass
     splits:
-      - functional2
+      - functional1
   test_pdf_comment_can_be_added_in_content:
     result: pass
     splits:
-      - functional2
+      - functional1
       - nightly
   test_pdf_contextual_menu_actions:
     result: pass
     splits:
-      - functional2
+      - functional1
   test_pdf_copy_paste_functionality:
     result: pass
     splits:
-      - functional2
+      - functional1
       - nightly
   test_pdf_copy_paste_functionality_numerical:
     result: pass
     splits:
-      - functional2
+      - functional1
   test_pdf_data_can_be_cleared:
     result: covered-in-tree
     splits: []
@@ -1184,23 +1181,23 @@ pdf_viewer:
   test_pdf_draw_style_properties:
     result: pass
     splits:
-      - functional2
+      - functional1
   test_pdf_drawing_area_actions:
     result: pass
     splits:
-      - functional2
+      - functional1
   test_pdf_drawing_can_be_copied_cut_and_pasted_from_context_menu:
     result: pass
     splits:
-      - functional2
+      - functional1
   test_pdf_drawing_can_be_copied_cut_and_pasted_with_keyboard:
     result: pass
     splits:
-      - functional2
+      - functional1
   test_pdf_dropdown_functionality:
     result: pass
     splits:
-      - functional2
+      - functional1
   test_pdf_global_save_changes:
     result: pass
     splits:
@@ -1208,7 +1205,7 @@ pdf_viewer:
   test_pdf_highlight_comment_can_be_added:
     result: pass
     splits:
-      - functional2
+      - functional1
   test_pdf_input_numbers:
     result: pass
     splits:
@@ -1216,47 +1213,50 @@ pdf_viewer:
   test_pdf_modify_text_number_data:
     result: pass
     splits:
-      - functional2
+      - functional1
   test_pdf_multiple_page_drag:
     result: pass
     splits:
-      - functional2
+      - functional1
   test_pdf_navigation:
     result: covered-in-tree
     splits: []
   test_pdf_new_badge_state_during_page_selection:
     result: pass
     splits:
-      - functional2
+      - functional1
   test_pdf_page_actions_across_document_types:
     result: pass
     splits:
-      - functional2
+      - functional1
   test_pdf_pages_can_be_cut_from_manage_menu_with_keyboard:
     result: pass
     splits:
-      - functional2
+      - functional1
   test_pdf_paragraph_comment_can_be_deleted:
-    result: pass
+    comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2102833
+    result: unstable
     splits:
-      - functional2
+      - functional1
   test_pdf_paragraph_comment_can_be_edited:
-    result: pass
+    comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2102833
+    result: unstable
     splits:
-      - functional2
+      - functional1
       - nightly
   test_pdf_paragraph_comments_are_saved:
-    result: pass
+    comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2102833
+    result: unstable
     splits:
-      - functional2
+      - functional1
   test_pdf_prefilled_input_data:
     result: pass
     splits:
-      - functional2
+      - functional1
   test_pdf_save_changes_on_tab_close:
     result: pass
     splits:
-      - functional2
+      - functional1
   test_pdf_save_existing_annotations:
     result: pass
     splits:
@@ -1264,63 +1264,63 @@ pdf_viewer:
   test_pdf_save_reordered_selected_pages:
     result: pass
     splits:
-      - functional2
+      - functional1
   test_pdf_sidebar_resize_maximized:
     result: pass
     splits:
-      - functional2
+      - functional1
   test_pdf_single_page_drag:
     result: pass
     splits:
-      - functional2
+      - functional1
   test_pdf_text_and_draw_toolbar_buttons:
     result: pass
     splits:
-      - functional2
+      - functional1
   test_pdf_text_area_can_be_deleted_moved_and_resized:
     result: pass
     splits:
-      - functional2
+      - functional1
   test_pdf_text_can_be_copied_cut_and_pasted_from_context_menu:
     result: pass
     splits:
-      - functional2
+      - functional1
   test_pdf_text_location:
     result: pass
     splits:
-      - functional2
+      - functional1
   test_pdf_text_uses_selected_font_size_and_color:
     result: pass
     splits:
-      - functional2
+      - functional1
   test_pdf_unchecked_page_drag:
     result: pass
     splits:
-      - functional2
+      - functional1
   test_pdf_zoom_checkboxes:
     result: pass
     splits:
-      - functional2
+      - functional1
   test_pdf_zoom_edited_content:
     result: pass
     splits:
-      - functional2
+      - functional1
       - nightly
   test_pdf_zoom_in_text_fields:
     result: pass
     splits:
-      - functional2
+      - functional1
   test_pdf_zoom_radio_buttons:
     result: pass
     splits:
-      - functional2
+      - functional1
   test_zoom_pdf_viewer:
     result: covered-in-tree
     splits: []
   test_zoom_works_on_dropdown_menus:
     result: pass
     splits:
-      - functional2
+      - functional1
 pocket:
   test_basic_de:
     test_localized_pocket_layout_DE:
@@ -2485,10 +2485,7 @@ tabs:
       - nightly
   test_play_mute_unmute_tabs_via_toggle:
     comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2056387
-    result:
-      linux: pass
-      mac: pass
-      win: unstable
+    result: unstable
     splits:
       - functional2
       - exclude_xvfb
