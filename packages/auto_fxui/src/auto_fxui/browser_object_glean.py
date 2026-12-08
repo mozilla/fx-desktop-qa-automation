@@ -5,7 +5,7 @@ import time
 from .page_base import BasePage
 
 _GLEAN_METRIC_PATH_RE = re.compile(r"^[A-Za-z0-9_.]+$")
-SERP_METRICS = ("serp.impression", "serp.engagement", "serp.abandonment")
+_SERP_METRICS = ("serp.impression", "serp.engagement", "serp.abandonment")
 
 
 class Glean(BasePage):
@@ -183,9 +183,13 @@ class Glean(BasePage):
         """Log the tabs and the SERP event payloads, to explain a timeout."""
         try:
             self._log_tabs()
-            for name in SERP_METRICS:
+            for name in _SERP_METRICS:
                 events = self.driver.execute_async_script(self._build_poll_js(name))
-                extras = [e.get("extra") for e in events] if events else events
+                extras = (
+                    [e.get("extra") for e in events]
+                    if isinstance(events, list)
+                    else events
+                )
                 logging.warning(f"Glean timeout events: {name}={extras}")
         except Exception as e:
             # A broken diagnostic must not replace the timeout it was inspecting
