@@ -6,62 +6,31 @@ from datetime import datetime, timedelta
 from scripts.bug_test_links.common import SINCE_DATE
 
 BUGZILLA_URL = "https://bugzilla.mozilla.org"
-BUGZILLA_DATASET = "moz-fx-data-shared-prod.bugzilla_metrics"
+# Public bugs only, one row per bug at the latest daily snapshot. Data engineering
+# made it for this job, so CI can read no confidential bug data.
+BUGS_VIEW = "moz-fx-data-shared-prod.bugzilla_metrics.fx_qa_public_bugs"
 # Mozilla QA bugs are about fixing a STARfox test, not bugs a test found.
 EXCLUDED_PRODUCTS = {"Mozilla QA"}
 DESKTOP_OS = {"macOS", "Linux", "Unspecified", "All"}
-# The tables are daily snapshots a day behind, so a bug changed just before the
-# last load may have missed its snapshot. Fetching a bug again is harmless.
+# The view is a day behind Bugzilla, so a bug changed just before the last load
+# may have missed that day's data. Fetching a bug again is harmless.
 SNAPSHOT_MARGIN = timedelta(days=3)
 
-# Public bugs from the latest snapshot, shaped like Bugzilla REST bugs. {where}
-# picks the bugs. is_public is inverted in this dataset: public bugs have no group
-# and is_public = false.
+# Bugs from BUGS_VIEW, shaped like Bugzilla REST bugs. {where} picks the bugs.
 BUGS_SQL = r"""
-WITH
-bugs AS (
-  SELECT * FROM `{dataset}.bugs`
-  WHERE snapshot_date = (SELECT MAX(snapshot_date) FROM `{dataset}.bugs`)
-    AND `group` IS NULL AND NOT is_public
-    AND {where}
-),
-keywords AS (
-  SELECT bug_id, ARRAY_AGG(keyword ORDER BY keyword) AS keywords
-  FROM `{dataset}.keywords`
-  WHERE snapshot_date = (SELECT MAX(snapshot_date) FROM `{dataset}.keywords`)
-    AND bug_id IN (SELECT id FROM bugs)
-  GROUP BY bug_id
-),
-regressions AS (
-  -- regresses_id is the bug that caused bug_id.
-  SELECT bug_id, ARRAY_AGG(regresses_id ORDER BY regresses_id) AS regressed_by
-  FROM `{dataset}.bug_regressions`
-  WHERE snapshot_date = (SELECT MAX(snapshot_date) FROM `{dataset}.bug_regressions`)
-    AND bug_id IN (SELECT id FROM bugs)
-  GROUP BY bug_id
-),
-firefox_status AS (
-  SELECT bug_id,
-         ARRAY_AGG(STRUCT(REGEXP_EXTRACT(name, r'(\d+)$') AS version, value AS status)
-                   ORDER BY name) AS firefox_status
-  FROM `{dataset}.tracking_flags`
-  WHERE snapshot_date = (SELECT MAX(snapshot_date) FROM `{dataset}.tracking_flags`)
-    AND REGEXP_CONTAINS(name, r'^cf_status_firefox\d+$')
-    AND value != '---'
-    AND bug_id IN (SELECT id FROM bugs)
-  GROUP BY bug_id
-)
-SELECT b.id, b.summary, b.product, b.component, b.platform, b.op_sys, b.status,
-       b.resolution, b.type, b.severity, b.priority,
-       IFNULL(k.keywords, []) AS keywords,
-       IFNULL(r.regressed_by, []) AS regressed_by,
-       IFNULL(f.firefox_status, []) AS firefox_status,
-       FORMAT_TIMESTAMP('%Y-%m-%dT%H:%M:%SZ', b.creation_ts) AS creation_time,
-       FORMAT_TIMESTAMP('%Y-%m-%dT%H:%M:%SZ', b.updated_ts) AS last_change_time
-FROM bugs b
-LEFT JOIN keywords k ON k.bug_id = b.id
-LEFT JOIN regressions r ON r.bug_id = b.id
-LEFT JOIN firefox_status f ON f.bug_id = b.id
+SELECT id, summary, product, component, platform, op_sys, status, resolution,
+       type, severity, priority, is_regression,
+       IFNULL(keywords, []) AS keywords,
+       ARRAY(
+         SELECT AS STRUCT REGEXP_EXTRACT(f.name, r'(\d+)$') AS version, f.value AS status
+         FROM UNNEST(firefox_status_flags) AS f
+         WHERE REGEXP_CONTAINS(f.name, r'^cf_status_firefox\d+$') AND f.value != '---'
+         ORDER BY f.name
+       ) AS firefox_status,
+       FORMAT_TIMESTAMP('%Y-%m-%dT%H:%M:%SZ', creation_ts) AS creation_time,
+       FORMAT_TIMESTAMP('%Y-%m-%dT%H:%M:%SZ', updated_ts) AS last_change_time
+FROM `{view}`
+WHERE {where}
 """
 
 
@@ -70,7 +39,7 @@ def query_bugs(client, where: str, parameters: list) -> dict[int, dict]:
     from google.cloud import bigquery
 
     job = client.query(
-        BUGS_SQL.format(dataset=BUGZILLA_DATASET, where=where),
+        BUGS_SQL.format(view=BUGS_VIEW, where=where),
         job_config=bigquery.QueryJobConfig(query_parameters=parameters),
     )
     return {row["id"]: dict(row) for row in job.result()}
@@ -109,7 +78,7 @@ def fetch_bugs(client, ids: set[int]) -> dict[int, dict]:
 def in_scope(bug: dict) -> bool:
     """Return whether a bug is a desktop Firefox bug filed in the period."""
     platform, product = bug["platform"], bug["product"]
-    # Only public bugs are fetched; security bugs are left out until approved.
+    # BUGS_VIEW holds public bugs only, so security bugs never reach this.
     return (
         bug["creation_time"] >= SINCE_DATE
         and product not in EXCLUDED_PRODUCTS

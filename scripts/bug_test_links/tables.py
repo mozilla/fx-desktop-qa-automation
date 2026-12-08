@@ -28,7 +28,7 @@ def bug_row(bug: dict, ingested_at: str) -> dict:
         "severity": bug.get("severity"),
         "priority": bug.get("priority"),
         "keywords": bug["keywords"],
-        "regressed_by": bug.get("regressed_by") or [],
+        "is_regression": bool(bug.get("is_regression")),
         "firefox_status": bug["firefox_status"],
         "is_intermittent": is_intermittent(bug),
         "creation_time": bug["creation_time"],
@@ -57,7 +57,7 @@ def schemas():
         field("severity", "STRING"),
         field("priority", "STRING"),
         field("keywords", "STRING", "REPEATED"),
-        field("regressed_by", "INT64", "REPEATED"),
+        field("is_regression", "BOOL"),
         field(
             "firefox_status",
             "RECORD",
