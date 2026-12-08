@@ -180,13 +180,13 @@ class Glean(BasePage):
         self.driver.switch_to.window(original)
 
     def _log_timeout_diagnostics(self, metric_path: str) -> None:
-        """Log the tabs and the SERP event counts, to explain a timeout."""
+        """Log the tabs and the SERP event payloads, to explain a timeout."""
         try:
             self._log_tabs()
             for name in SERP_METRICS:
                 events = self.driver.execute_async_script(self._build_poll_js(name))
-                count = len(events) if isinstance(events, list) else events
-                logging.warning(f"Glean timeout events: {name}={count}")
+                extras = [e.get("extra") for e in events] if events else events
+                logging.warning(f"Glean timeout events: {name}={extras}")
         except Exception as e:
             # A broken diagnostic must not replace the timeout it was inspecting
             logging.warning(f"Glean timeout diagnostics failed for {metric_path}: {e}")
