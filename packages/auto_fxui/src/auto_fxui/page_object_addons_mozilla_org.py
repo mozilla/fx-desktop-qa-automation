@@ -1,4 +1,3 @@
-import requests
 from selenium.common.exceptions import (
     NoSuchElementException,
     StaleElementReferenceException,
@@ -119,16 +118,3 @@ class AmoLanguages(AmoBase):
         finally:
             self.driver.implicitly_wait(original_wait)
         return self
-
-    def has_language_pack(self, locale: str) -> bool:
-        """Return whether AMO offers a language pack for locale on the running Firefox version."""
-        version = self.driver.capabilities["browserVersion"]
-        response = requests.get(
-            "https://addons.mozilla.org/api/v5/addons/language-tools/",
-            params={"app": "firefox", "type": "language", "appversion": version},
-            timeout=30,
-        )
-        response.raise_for_status()
-        return any(
-            pack.get("target_locale") == locale for pack in response.json()["results"]
-        )
