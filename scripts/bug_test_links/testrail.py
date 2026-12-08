@@ -15,6 +15,9 @@ NOT_EXECUTED_STATUSES = {"untested", "blocked", "retest", "skipped"}
 # Only a failed result's Defects field links a bug to the case.
 FAILED_STATUSES = {"failed", "failed (new)"}
 TESTRAIL_PAGE = 250
+# Gateway errors from an overloaded server, worth retrying after a wait.
+RETRY_STATUSES = {502, 503, 504}
+HTTP_STATUS_RE = re.compile(r"HTTP (\d{3})")
 FX_VERSION_RE = re.compile(r"\d+\.\d+(?:b\d+|\.\d+)?(?:-build\d+)?")
 BUG_ID_RE = re.compile(r"(?<![\w-])(\d{6,8})(?!\w)")
 
@@ -34,14 +37,20 @@ class TestRailReader:
         )
 
     def get(self, uri: str, retries: int = 5) -> Any:
+        """GET with a wait-and-retry on rate limiting and gateway errors."""
         for attempt in range(retries):
             try:
                 return self.session.client.send_get(uri)
             except APIError as error:
-                if "HTTP 429" not in str(error) or attempt == retries - 1:
+                status = HTTP_STATUS_RE.search(str(error))
+                status = int(status.group(1)) if status else None
+                if attempt == retries - 1 or (
+                    status != 429 and status not in RETRY_STATUSES
+                ):
                     raise
-                logging.info("TestRail rate limit hit, waiting a minute")
-                sleep(60)
+                wait = 60 if status == 429 else 30 * (attempt + 1)
+                logging.info("TestRail returned HTTP %s, waiting %ss", status, wait)
+                sleep(wait)
 
     def paged(self, uri: str, key: str) -> Iterator[dict]:
         """Yield every item of a paginated list endpoint."""

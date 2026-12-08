@@ -114,10 +114,8 @@ class APIClient:
         if response.status_code > 201:
             try:
                 error = response.json()
-            except (
-                requests.exceptions.HTTPError
-            ):  # response.content not formatted as JSON
-                error = str(response.content)
+            except ValueError:  # not JSON, e.g. a gateway's HTML error page
+                error = response.text[:300]
             sanitized_headers = {
                 k: v for k, v in headers.items() if not k.lower().startswith("auth")
             }

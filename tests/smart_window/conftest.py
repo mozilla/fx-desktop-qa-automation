@@ -10,6 +10,7 @@ from auto_fxui.classes.recording import (
     search_results,
     tool_call,
 )
+from auto_fxui.locale_setup import switch_locale_and_region
 from auto_fxui.mock_server import MLPA_STAGE_URL, MockServer
 from pytest_httpserver import HTTPServer
 
@@ -181,6 +182,16 @@ def mock_server(mock_server_session: MockServer, opt_mock_mode: str, request):
             f"MLPA returned errors: {upstream_errors}. A 401 means MLPA "
             f"rejected the FxA token; sign in again with: {LOGIN_COMMAND}"
         )
+
+
+@pytest.fixture()
+def uk_user(driver, browser_name: str):
+    """Make this Firefox a UK user: en-GB locale and GB region. Nightly only."""
+    # usefixtures runs this before active_smart_window and stub_fxa_token, so
+    # the restart doesn't drop their setup.
+    if browser_name != "Nightly":
+        pytest.skip("The en-GB language pack is only fetched for Nightly")
+    switch_locale_and_region(driver, "en-GB", "GB")
 
 
 @pytest.fixture()
