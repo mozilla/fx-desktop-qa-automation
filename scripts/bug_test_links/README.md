@@ -12,7 +12,8 @@ tests/ ─────┘                                         │
 fx_qa_ci.test_results ───────────────► test_yield_to_bq.py ─► test_yield
 ```
 
-\* Bugzilla is read from BigQuery, `moz-fx-data-shared-prod.bugzilla_metrics`.
+\* Bugzilla is read from the BigQuery view
+`moz-fx-data-shared-prod.bugzilla_metrics.fx_qa_public_bugs`.
 
 1. **Collect** ([`bug_test_links_to_bq.py`](../bug_test_links_to_bq.py) and this
    folder) reads the sources and writes bugs, bug–test links and TestRail executions.
@@ -39,15 +40,17 @@ Runs never overlap; a new one waits.
 | `since_date` | `2026-10-13` | Use the same date as the load |
 | `weights` | from `yield_config.toml` | e.g. `U=0.3,F=0.2,S=0.3,R=0.2`; positive, summing to 1 |
 
-The secrets are `GC_CREDENTIAL_STABILITY`, `BQ_PROJECT` and, for collect only,
-`TESTRAIL_BASE_URL`, `TESTRAIL_USERNAME` and `TESTRAIL_API_KEY`. The service account
-in `GC_CREDENTIAL_STABILITY` needs BigQuery Data Viewer on
-`moz-fx-data-shared-prod.bugzilla_metrics`.
+Collect signs in to Google Cloud with Workload Identity Federation as
+`gha-fx-qa-bugzilla-bq@moz-fx-data-shared-prod.iam.gserviceaccount.com`, with no key.
+It runs in the `bugzilla-bq` GitHub environment, which only `nightly` may use. That
+account can read the Bugzilla view, edit `fx_qa_ci` and run BigQuery jobs in
+`moz-desktop`. Score uses `GC_CREDENTIAL_STABILITY`. The other secrets are `BQ_PROJECT`
+and, for collect only, `TESTRAIL_BASE_URL`, `TESTRAIL_USERNAME` and `TESTRAIL_API_KEY`.
 
-That dataset is confidential, but only public bugs are read. Its tables are daily
-snapshots a day behind Bugzilla. Two columns don't mean what their names say:
-`bugs.is_public` is `true` for bugs in a security group, so a public bug is one with no
-`group`; and in `bug_regressions`, `regresses_id` is the bug that caused `bug_id`.
+Data engineering made that view for this job: one row per **public** bug, with its
+keywords, Firefox status flags and whether it's a regression. The underlying
+`bugzilla_metrics` dataset is confidential, so CI is given the view only. The view is a
+day behind Bugzilla.
 
 Locally, set the same variables plus `BQ_DATASET` and `SINCE_DATE`, then run
 `uv run python -m scripts.bug_test_links_to_bq` or `-m scripts.test_yield_to_bq`.
