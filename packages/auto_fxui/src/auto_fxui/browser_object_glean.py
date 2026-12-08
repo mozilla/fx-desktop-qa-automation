@@ -1,9 +1,11 @@
+import logging
 import re
 import time
 
 from .page_base import BasePage
 
 _GLEAN_METRIC_PATH_RE = re.compile(r"^[A-Za-z0-9_.]+$")
+SERP_METRICS = ("serp.impression", "serp.engagement", "serp.abandonment")
 
 
 class Glean(BasePage):
@@ -155,6 +157,7 @@ class Glean(BasePage):
 
             time.sleep(poll_interval)
 
+        self._log_timeout_diagnostics(metric_path)
         raise TimeoutError(
             self._build_timeout_error_message(
                 metric_path,
@@ -163,3 +166,27 @@ class Glean(BasePage):
                 timeout,
             )
         )
+
+    @BasePage.context_content
+    def _log_tabs(self) -> None:
+        """Log every tab's URL and title, then return to the original tab."""
+        original = self.driver.current_window_handle
+        for handle in self.driver.window_handles:
+            self.driver.switch_to.window(handle)
+            logging.warning(
+                f"Glean timeout tab: url={self.driver.current_url} "
+                f"title={self.driver.title!r}"
+            )
+        self.driver.switch_to.window(original)
+
+    def _log_timeout_diagnostics(self, metric_path: str) -> None:
+        """Log the tabs and the SERP event counts, to explain a timeout."""
+        try:
+            self._log_tabs()
+            for name in SERP_METRICS:
+                events = self.driver.execute_async_script(self._build_poll_js(name))
+                count = len(events) if isinstance(events, list) else events
+                logging.warning(f"Glean timeout events: {name}={count}")
+        except Exception as e:
+            # A broken diagnostic must not replace the timeout it was inspecting
+            logging.warning(f"Glean timeout diagnostics failed for {metric_path}: {e}")
