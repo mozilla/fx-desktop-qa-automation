@@ -58,3 +58,6 @@ def test_telephone_attribute_autofill(
     assert expected_telephone == actual_value, (
         f"Expected {expected_telephone}, but got {actual_value}"
     )
+
+
+# Bug 2049441: CI selection diagnostic.

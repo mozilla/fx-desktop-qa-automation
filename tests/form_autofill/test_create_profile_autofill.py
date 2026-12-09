@@ -41,3 +41,6 @@ def test_create_address_profile(
             else:
                 addr_line_value = autofilled_dict[element]
             assert addr_line_value in saved_address_data.get("address")
+
+
+# Bug 2049441: CI selection diagnostic.

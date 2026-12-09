@@ -51,3 +51,6 @@ def test_enable_disable_autofill(
     # verifying the popup panel does not appear
     address_autofill.double_click("form-field", labels=["name"])
     autofill_popup.ensure_autofill_dropdown_not_visible()
+
+
+# Bug 2049441: CI selection diagnostic.
