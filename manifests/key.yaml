@@ -677,6 +677,7 @@ form_autofill:
   test_autofill_credit_card_enable:
     result: pass
     splits:
+      - ci
       - functional1
       - nightly
   test_autofill_credit_card_four_fields:
@@ -694,6 +695,7 @@ form_autofill:
   test_create_profile_autofill:
     result: pass
     splits:
+      - ci
       - smoke
   test_delete_cc_profile:
     result: covered-in-tree
@@ -704,6 +706,7 @@ form_autofill:
   test_enable_disable_autofill:
     result: pass
     splits:
+      - ci
       - functional1
       - nightly
   test_form_autofill_suggestions:
@@ -712,10 +715,12 @@ form_autofill:
   test_name_autofill_attribute:
     result: pass
     splits:
+      - ci
       - smoke
   test_private_mode_info_not_saved:
     result: pass
     splits:
+      - ci
       - smoke
   test_telephone_autofill_attribute:
     result: pass
