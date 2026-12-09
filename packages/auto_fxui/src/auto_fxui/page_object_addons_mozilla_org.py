@@ -114,7 +114,10 @@ class AmoLanguages(AmoBase):
                     NoSuchElementException,
                     StaleElementReferenceException,
                 ],
-            ).until(open_subpage)
+            ).until(
+                open_subpage,
+                f"Subpage for language row '{language_label}' did not open within 30s",
+            )
         finally:
             self.driver.implicitly_wait(original_wait)
         return self
