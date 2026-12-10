@@ -6,6 +6,10 @@ from .page_base import BasePage
 
 _GLEAN_METRIC_PATH_RE = re.compile(r"^[A-Za-z0-9_.]+$")
 _SERP_METRICS = ("serp.impression", "serp.engagement", "serp.abandonment")
+_SESSION_HISTORY_JS = """
+    const history = gBrowser.selectedBrowser.browsingContext.sessionHistory;
+    return Array.from({length: history.count}, (_, i) => history.getEntryAtIndex(i).URI.spec);
+"""
 _PAGE_STATE_JS = """
     const nav = performance.getEntriesByType("navigation")[0];
     return {
@@ -199,6 +203,9 @@ class Glean(BasePage):
         """
         try:
             self._log_tabs(label)
+            # Session history shows which URLs the selected tab went through, redirects included
+            history = self.driver.execute_script(_SESSION_HISTORY_JS)
+            logging.warning(f"Glean {label} history: {history}")
             for name in _SERP_METRICS:
                 events = self.driver.execute_async_script(self._build_poll_js(name))
                 rows = (
