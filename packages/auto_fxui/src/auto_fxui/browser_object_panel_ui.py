@@ -69,9 +69,20 @@ class PanelUi(BasePage):
     @BasePage.context_chrome
     def navigate_to_report_broken_site(self) -> BasePage:
         """
-        On the hamburger menu > Help and Report > Report broken site
+        Open Report broken site from the hamburger menu: in its main view on newer
+        builds, under Help and Report on older ones.
         """
         self.open_panel_menu()
+        original = self.driver.timeouts.implicit_wait
+        self.driver.implicitly_wait(0)
+        try:
+            in_main_view = bool(self.get_elements("report-broken-site-main"))
+        finally:
+            self.driver.implicitly_wait(original)
+        if in_main_view:
+            self.element_clickable("report-broken-site-main")
+            self.click_on("report-broken-site-main")
+            return self
         self.click_on("help-and-report")
         self.element_does_not_have_attribute("panel-multi-view", "transitioning")
         self.element_clickable("report-broken-site")
