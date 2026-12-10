@@ -524,10 +524,12 @@ def _abandonment_refresh_navigation(
     glean.poll_glean_metric("serp.impression", {"source": "urlbar"})
     _remember_bot_challenge(driver)
     sleep(SERP_TELEMETRY_SETTLE_SECONDS)
+    glean.log_serp_state("before refresh")
 
     # Refresh the SERP in the same tab -> serp.abandonment reason='navigation'
     nav.refresh_page()
     page.url_contains(search_term)
+    glean.log_serp_state("after refresh")
 
 
 @_abandonment("window_close")
