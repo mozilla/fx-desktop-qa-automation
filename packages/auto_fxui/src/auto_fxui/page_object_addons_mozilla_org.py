@@ -1,4 +1,7 @@
-from selenium.common.exceptions import StaleElementReferenceException
+from selenium.common.exceptions import (
+    NoSuchElementException,
+    StaleElementReferenceException,
+)
 
 from .page_base import BasePage
 
@@ -89,22 +92,32 @@ class AmoLanguages(AmoBase):
         Finds the row that corresponds with the language_label and clicks into it
         """
 
-        def click_row_link(_):
+        def open_subpage(_):
+            if self.get_elements("language-addons-subpage-header"):
+                return True
             language_row = self.get_element(
                 "language-addons-row", labels=[language_label]
             )
             self.get_element(
                 "language-addons-row-link", parent_element=language_row
             ).click()
-            return True
+            return False
 
-        # The table re-renders after it first appears, so find the row again if it goes stale
-        self.custom_wait(
-            timeout=20, ignored_exceptions=[StaleElementReferenceException]
-        ).until(click_row_link)
-
-        # ensuring the subpage of the language is loaded
-        self.custom_wait(timeout=20).until(
-            lambda _: self.get_element("language-addons-subpage-header") is not None
-        )
+        # The table re-renders after it first appears and can swallow a click, so click until the subpage opens
+        original_wait = self.driver.timeouts.implicit_wait
+        self.driver.implicitly_wait(0)
+        try:
+            self.custom_wait(
+                timeout=30,
+                poll_frequency=2,
+                ignored_exceptions=[
+                    NoSuchElementException,
+                    StaleElementReferenceException,
+                ],
+            ).until(
+                open_subpage,
+                f"Subpage for language row '{language_label}' did not open within 30s",
+            )
+        finally:
+            self.driver.implicitly_wait(original_wait)
         return self
