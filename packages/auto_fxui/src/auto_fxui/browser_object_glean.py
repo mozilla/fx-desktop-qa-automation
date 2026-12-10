@@ -186,21 +186,21 @@ class Glean(BasePage):
     def _log_tabs(self, label: str) -> None:
         """Log every tab's URL, title and load state, then return to the original tab."""
         original = self.driver.current_window_handle
-        for handle in self.driver.window_handles:
-            self.driver.switch_to.window(handle)
-            # Load state of each tab: HTTP redirect count, navigation type, focus and visibility
-            state = self.driver.execute_script(_PAGE_STATE_JS)
-            logging.warning(
-                f"Glean {label} tab: url={self.driver.current_url} "
-                f"title={self.driver.title!r} state={state}"
-            )
-        self.driver.switch_to.window(original)
+        try:
+            for handle in self.driver.window_handles:
+                self.driver.switch_to.window(handle)
+                # Load state of each tab: redirect count, navigation type, focus and visibility
+                state = self.driver.execute_script(_PAGE_STATE_JS)
+                logging.warning(
+                    f"Glean {label} tab: url={self.driver.current_url} "
+                    f"title={self.driver.title!r} state={state}"
+                )
+        finally:
+            self.driver.switch_to.window(original)
 
     @BasePage.context_chrome
     def log_serp_state(self, label: str) -> None:
-        """
-        Log the tabs, their load state and every SERP event with its timestamp, tagged by label.
-        """
+        """Log the tabs, their load state and every SERP event with its timestamp, tagged by label."""
         try:
             self._log_tabs(label)
             # Session history shows which URLs the selected tab went through, redirects included
