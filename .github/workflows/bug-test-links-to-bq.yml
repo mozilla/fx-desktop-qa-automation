@@ -10,7 +10,7 @@ on:
       since_date:
         description: "Only bugs created on or after this date (YYYY-MM-DD)"
         required: true
-        default: "2026-10-13"
+        default: "2026-06-01"
         type: string
       load_mode:
         description: "incremental loads only what changed since the last run; full rebuilds every table"
@@ -39,7 +39,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       run: ${{ steps.release.outputs.run }}
-      since_date: ${{ inputs.since_date || '2026-10-13' }}
+      since_date: ${{ inputs.since_date || '2026-06-01' }}
     steps:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # 6.0.2
