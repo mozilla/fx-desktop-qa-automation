@@ -2,7 +2,6 @@
 
 import hashlib
 
-import pytest
 import requests
 from selenium.webdriver import Firefox
 
@@ -33,15 +32,26 @@ return {
 """
 
 
-def install_nightly_langpack(driver: Firefox, locale: str) -> None:
-    """Install Nightly's own `locale` language pack, skipping the test if the archive has none."""
+def nightly_langpack_url(driver: Firefox, locale: str) -> str:
+    """Return the archive URL of the running Nightly's `locale` language pack."""
     version = driver.capabilities["browserVersion"]
-    url = NIGHTLY_LANGPACK_URL.format(version=version, locale=locale)
-    response = requests.get(url, timeout=60)
+    return NIGHTLY_LANGPACK_URL.format(version=version, locale=locale)
+
+
+def check_nightly_langpack_status(response: requests.Response) -> None:
+    """Fail with a readable message if the archive has no such language pack."""
     # The archive only keeps the newest Nightly's language packs
-    if response.status_code == 404:
-        pytest.skip(f"No Nightly language pack for {version}: {url}")
+    assert response.status_code != 404, (
+        f"No Nightly language pack on the archive: {response.url}"
+    )
     response.raise_for_status()
+
+
+def install_nightly_langpack(driver: Firefox, locale: str) -> None:
+    """Install Nightly's own `locale` language pack from the archive."""
+    url = nightly_langpack_url(driver, locale)
+    response = requests.get(url, timeout=60)
+    check_nightly_langpack_status(response)
     sha256 = hashlib.sha256(response.content).hexdigest()
     with driver.context(driver.CONTEXT_CHROME):
         previous_timeout = driver.timeouts.script
