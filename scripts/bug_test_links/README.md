@@ -4,13 +4,16 @@ Finds the desktop Firefox bugs filed since a start date, works out which tests f
 them, and scores each test's **Test Yield**. Results go to BigQuery dataset `fx_qa_ci`.
 
 ```
-Bugzilla ───┐
-Treeherder ─┼─► bug_test_links_to_bq.py ─► bugzilla_bugs, bug_test_links,
-TestRail ───┤                                testrail_executions
+Bugzilla* ──┐
+TestRail ───┼─► bug_test_links_to_bq.py ─► bugzilla_bugs, bug_test_links,
+            │                                testrail_executions
 tests/ ─────┘                                         │
                                                       ▼
 fx_qa_ci.test_results ───────────────► test_yield_to_bq.py ─► test_yield
 ```
+
+\* Bugzilla is read from the BigQuery view
+`moz-fx-data-shared-prod.bugzilla_metrics.fx_qa_public_bugs`.
 
 1. **Collect** ([`bug_test_links_to_bq.py`](../bug_test_links_to_bq.py) and this
    folder) reads the sources and writes bugs, bug–test links and TestRail executions.
@@ -37,9 +40,17 @@ Runs never overlap; a new one waits.
 | `since_date` | `2026-10-13` | Use the same date as the load |
 | `weights` | from `yield_config.toml` | e.g. `U=0.3,F=0.2,S=0.3,R=0.2`; positive, summing to 1 |
 
-The secrets are `GC_CREDENTIAL_STABILITY`, `BQ_PROJECT` and, for collect only,
-`TESTRAIL_BASE_URL`, `TESTRAIL_USERNAME` and `TESTRAIL_API_KEY`. Bugzilla and
-Treeherder are read anonymously, so only public bugs are seen.
+Collect signs in to Google Cloud with Workload Identity Federation as
+`gha-fx-qa-bugzilla-bq@moz-fx-data-shared-prod.iam.gserviceaccount.com`, with no key.
+It runs in the `bugzilla-bq` GitHub environment, which only `nightly` may use. That
+account can read the Bugzilla view, edit `fx_qa_ci` and run BigQuery jobs in
+`moz-desktop`. Score uses `GC_CREDENTIAL_STABILITY`. The other secrets are `BQ_PROJECT`
+and, for collect only, `TESTRAIL_BASE_URL`, `TESTRAIL_USERNAME` and `TESTRAIL_API_KEY`.
+
+Data engineering made that view for this job: one row per **public** bug, with its
+keywords, Firefox status flags and whether it's a regression. The underlying
+`bugzilla_metrics` dataset is confidential, so CI is given the view only. The view is a
+day behind Bugzilla.
 
 Locally, set the same variables plus `BQ_DATASET` and `SINCE_DATE`, then run
 `uv run python -m scripts.bug_test_links_to_bq` or `-m scripts.test_yield_to_bq`.
@@ -47,17 +58,9 @@ Locally, set the same variables plus `BQ_DATASET` and `SINCE_DATE`, then run
 ## Which bugs count
 
 A bug is in scope if it's public, created since `since_date`, not in product
-`Mozilla QA`, on a desktop OS, and one of:
-
-- platform **Desktop**;
-- platform **All** in product **Firefox**;
-- platform **Unspecified** with the `intermittent-failure` keyword, and at least one
-  desktop failure on Treeherder.
-
-Treeherder failures count only on desktop platforms (`linux*`, `windows*`, `macosx*`)
-and on trees that carry landed Firefox code: `autoland`, `mozilla-central`,
-`mozilla-beta`, `mozilla-release` and `mozilla-esr*`. Try is left out, since a failure
-there may come from the patch under test.
+`Mozilla QA`, on a desktop OS, and on platform **Desktop**, or platform **All** in
+product **Firefox**. Bugs on platform Unspecified are mostly intermittent failures,
+which aren't scored, so they're left out.
 
 Only bugs that link to a test are stored.
 
@@ -92,15 +95,13 @@ Both modes write rows to `staging_*` tables, then apply them in one BigQuery
 transaction (`tables.merge_sql()`). If the merge fails, nothing changes. Running the
 same merge twice leaves the tables unchanged.
 
-- **Incremental** fetches bugs created or changed since the last load, newer TestRail
-  results, and any unchanged bug a new result points at. Re-fetched bugs get fresh
+- **Incremental** fetches bugs created or changed since 3 days before the last load
+  (the snapshot lags by a day), newer TestRail results, and any unchanged bug a new
+  result points at. Re-fetched bugs get fresh
   summary links; a bug now out of scope loses its row and all its links.
 - **Full** empties the tables first. It runs by itself only when there's no earlier
-  load. If `since_date` differs from the last load's, an incremental run stops; use
-  `load_mode=full` to change the period.
-- **Treeherder keeps about 120 days.** An incremental load never lowers a stored
-  failure count, so aged-out failures can't drop a bug. A full load can't fetch them
-  again.
+  load, or when the bugs table's columns have changed. If `since_date` differs from
+  the last load's, an incremental run stops; use `load_mode=full` to change the period.
 
 ## Scoring
 
@@ -132,7 +133,7 @@ severity scale. The `weights` workflow input overrides the weights for one run.
 
 | Table | One row per | Notes |
 |---|---|---|
-| `bugzilla_bugs` | In-scope bug with a link | Bugzilla fields, `firefox_status` per version, `is_intermittent`, `desktop_failure_count` / `_platforms` |
+| `bugzilla_bugs` | In-scope bug with a link | Bugzilla fields, `firefox_status` per version, `is_intermittent` |
 | `bug_test_links` | Bug–test link | Link fields above; TestRail links add plan, run, config, Firefox version and result |
 | `testrail_executions` | Valid TestRail result | Any status but Untested, Blocked, Retest or Skipped |
 | `bug_test_links_state` | Last load (one row) | `since_date`, `loaded_at` (the next cutoff), `mode` |

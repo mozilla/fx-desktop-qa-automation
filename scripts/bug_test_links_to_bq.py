@@ -12,12 +12,7 @@ import os
 from collections import Counter
 from datetime import datetime, timezone
 
-from scripts.bug_test_links.bugzilla import (
-    add_treeherder_failures,
-    fetch_bugs,
-    in_scope,
-    search_bugs,
-)
+from scripts.bug_test_links.bugzilla import fetch_bugs, in_scope, search_bugs
 from scripts.bug_test_links.common import SINCE_DATE
 from scripts.bug_test_links.summary import starfox_name_re, starfox_tests, summary_links
 from scripts.bug_test_links.tables import (
@@ -41,31 +36,32 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 LOAD_MODE = os.environ.get("LOAD_MODE") or "incremental"
 
 
-def collect(cutoff: datetime | None = None, stored: dict | None = None) -> dict:
+def collect(client, cutoff: datetime | None = None, stored: dict | None = None) -> dict:
     """Gather in-scope bugs that link to a test, their links and TestRail
     executions: all of them, or with a cutoff only what changed after it.
 
     Parameters
     ----------
+    client
+        BigQuery client, for the Bugzilla tables.
     stored
-        IDs of bugs already loaded ("bugs"), of those with a TestRail
-        link ("testrail"), and loaded failure counts ("failures": ID -> (count, platforms)).
+        IDs of bugs already loaded ("bugs") and of those with a TestRail link
+        ("testrail").
     """
-    stored = stored or {"bugs": set(), "testrail": set(), "failures": {}}
+    stored = stored or {"bugs": set(), "testrail": set()}
     testrail, executions = testrail_links(
         TestRailReader(), int(cutoff.timestamp()) if cutoff else None
     )
-    fetched = search_bugs(cutoff.strftime("%Y-%m-%dT%H:%M:%SZ") if cutoff else None)
+    fetched = search_bugs(client, cutoff)
 
     # A new TestRail result can point at an unchanged bug that was never loaded.
     if cutoff:
         testrail_bug_ids = {link["bug_id"] for link in testrail}
         unseen = testrail_bug_ids - fetched.keys() - stored["bugs"]
         if unseen:
-            fetched.update(fetch_bugs(unseen))
+            fetched.update(fetch_bugs(client, unseen))
 
-    scoped_bugs = {bug_id: bug for bug_id, bug in fetched.items() if in_scope(bug)}
-    candidates = add_treeherder_failures(scoped_bugs, stored["failures"])
+    candidates = {bug_id: bug for bug_id, bug in fetched.items() if in_scope(bug)}
 
     tests = starfox_tests()
     name_re = starfox_name_re(tests)
@@ -117,28 +113,23 @@ def main() -> int:
     if not full and not state:
         logging.info("No earlier load: loading in full")
         full = True
+    # The merge copies whole rows, so it needs the loaded table's columns unchanged.
+    if not full and [
+        field.name for field in client.get_table(table[BUGS_TABLE]).schema
+    ] != [field.name for field in schemas()[BUGS_TABLE][0]]:
+        logging.info("The bugs table's columns changed: loading in full")
+        full = True
 
     if full:
         # Without a state row, a run that fails part way is followed by a full one.
         client.delete_table(table[STATE_TABLE], not_found_ok=True)
-        data = collect()
+        data = collect(client)
     else:
         logging.info("Loading changes since %s", state["loaded_at"].isoformat())
-        loaded = list(
-            client.query(
-                "SELECT bug_id, desktop_failure_count, desktop_failure_platforms"
-                f" FROM `{table[BUGS_TABLE]}`"
-            ).result()
-        )
         stored = {
-            "bugs": {row["bug_id"] for row in loaded},
-            "failures": {
-                row["bug_id"]: (
-                    row["desktop_failure_count"],
-                    list(row["desktop_failure_platforms"]),
-                )
-                for row in loaded
-                if row["desktop_failure_count"]
+            "bugs": {
+                row["bug_id"]
+                for row in client.query(f"SELECT bug_id FROM `{table[BUGS_TABLE]}`")
             },
             "testrail": {
                 row["bug_id"]
@@ -148,7 +139,7 @@ def main() -> int:
                 )
             },
         }
-        data = collect(state["loaded_at"], stored)
+        data = collect(client, state["loaded_at"], stored)
 
     rows = {
         BUGS_TABLE: [bug_row(bug, ingested_at) for bug in data["bugs"]],

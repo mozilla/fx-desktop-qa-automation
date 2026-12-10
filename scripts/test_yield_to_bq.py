@@ -134,7 +134,7 @@ def merge_automated_executions(
 
 
 def is_regression(bug: dict) -> bool:
-    return "regression" in (bug.get("keywords") or []) or bool(bug.get("regressed_by"))
+    return "regression" in (bug.get("keywords") or []) or bool(bug.get("is_regression"))
 
 
 def normalized(

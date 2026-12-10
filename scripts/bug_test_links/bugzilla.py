@@ -1,113 +1,89 @@
-"""Find in-scope Bugzilla bugs, and confirm Unspecified ones on Treeherder."""
+"""Find in-scope Bugzilla bugs in BigQuery."""
 
 import logging
-import os
-from collections import Counter
-from datetime import date
+from datetime import datetime, timedelta
 
-from scripts.bug_test_links.common import SINCE_DATE, get_json
+from scripts.bug_test_links.common import SINCE_DATE
 
 BUGZILLA_URL = "https://bugzilla.mozilla.org"
-TREEHERDER_URL = "https://treeherder.mozilla.org/api/failuresbybug/"
-# Each query is one way a bug can be in scope; Unspecified bugs are kept only
-# if Treeherder shows them failing on desktop.
-SCOPE_QUERIES = [
-    {"platform": "Desktop"},
-    {"product": "Firefox", "platform": "All"},
-    {"platform": "Unspecified", "keywords": "intermittent-failure"},
-]
+# Public bugs only, one row per bug at the latest daily snapshot. Data engineering
+# made it for this job, so CI can read no confidential bug data.
+BUGS_VIEW = "moz-fx-data-shared-prod.bugzilla_metrics.fx_qa_public_bugs"
 # Mozilla QA bugs are about fixing a STARfox test, not bugs a test found.
 EXCLUDED_PRODUCTS = {"Mozilla QA"}
 DESKTOP_OS = {"macOS", "Linux", "Unspecified", "All"}
-DESKTOP_TREEHERDER_PLATFORMS = ("linux", "windows", "macosx")
-# Trees that only carry landed Firefox code, plus any mozilla-esr* tree. A failure
-# on try or a project branch may come from the unreviewed patch being tested.
-FIREFOX_TREES = {"autoland", "mozilla-central", "mozilla-beta", "mozilla-release"}
-BUG_FIELDS = [
-    "id",
-    "summary",
-    "product",
-    "component",
-    "platform",
-    "op_sys",
-    "status",
-    "resolution",
-    "type",
-    "severity",
-    "priority",
-    "keywords",
-    "regressed_by",
-    "groups",
-    "creation_time",
-    "last_change_time",
-    # Bugzilla ignores fields that don't exist yet.
-    *(f"cf_status_firefox{version}" for version in range(140, 200)),
-]
-# Bugzilla's gateway times out on 500-bug pages with every cf_status field.
-BUGZILLA_PAGE = 200
+# The view is a day behind Bugzilla, so a bug changed just before the last load
+# may have missed that day's data. Fetching a bug again is harmless.
+SNAPSHOT_MARGIN = timedelta(days=3)
+
+# Bugs from BUGS_VIEW, shaped like Bugzilla REST bugs. {where} picks the bugs.
+BUGS_SQL = r"""
+SELECT id, summary, product, component, platform, op_sys, status, resolution,
+       type, severity, priority, is_regression,
+       IFNULL(keywords, []) AS keywords,
+       ARRAY(
+         SELECT AS STRUCT REGEXP_EXTRACT(f.name, r'(\d+)$') AS version, f.value AS status
+         FROM UNNEST(firefox_status_flags) AS f
+         WHERE REGEXP_CONTAINS(f.name, r'^cf_status_firefox\d+$') AND f.value != '---'
+         ORDER BY f.name
+       ) AS firefox_status,
+       FORMAT_TIMESTAMP('%Y-%m-%dT%H:%M:%SZ', creation_ts) AS creation_time,
+       FORMAT_TIMESTAMP('%Y-%m-%dT%H:%M:%SZ', updated_ts) AS last_change_time
+FROM `{view}`
+WHERE {where}
+"""
 
 
-def bugzilla_params() -> dict:
-    params = {"include_fields": ",".join(BUG_FIELDS)}
-    if os.environ.get("BUGZILLA_API_KEY"):
-        params["api_key"] = os.environ["BUGZILLA_API_KEY"]
-    return params
+def query_bugs(client, where: str, parameters: list) -> dict[int, dict]:
+    """Run BUGS_SQL with the given filter and return its bugs by ID."""
+    from google.cloud import bigquery
+
+    job = client.query(
+        BUGS_SQL.format(view=BUGS_VIEW, where=where),
+        job_config=bigquery.QueryJobConfig(query_parameters=parameters),
+    )
+    return {row["id"]: dict(row) for row in job.result()}
 
 
-def search_bugs(changed_since: str | None = None) -> dict[int, dict]:
-    """Return every bug created since SINCE_DATE (and, if given, changed since
-    changed_since) matched by a scope query, in scope or not."""
-    params = bugzilla_params() | {
-        "creation_time": SINCE_DATE,
-        "order": "bug_id",
-        "limit": BUGZILLA_PAGE,
-    }
+def search_bugs(client, changed_since: datetime | None = None) -> dict[int, dict]:
+    """Return every public bug created since SINCE_DATE (and, if given, changed
+    since changed_since), in scope or not."""
+    from google.cloud import bigquery
+
+    where = "creation_ts >= TIMESTAMP(@since)"
+    parameters = [bigquery.ScalarQueryParameter("since", "DATE", SINCE_DATE)]
     if changed_since:
-        params["last_change_time"] = changed_since
-
-    bugs = {}
-    for query in SCOPE_QUERIES:
-        offset = 0
-        while True:
-            page = get_json(
-                f"{BUGZILLA_URL}/rest/bug", params | query | {"offset": offset}
-            )["bugs"]
-            for bug in page:
-                bugs[bug["id"]] = bug
-            if len(page) < BUGZILLA_PAGE:
-                break
-            offset += BUGZILLA_PAGE
+        where += " AND updated_ts >= @changed_since"
+        parameters.append(
+            bigquery.ScalarQueryParameter(
+                "changed_since", "TIMESTAMP", changed_since - SNAPSHOT_MARGIN
+            )
+        )
+    bugs = query_bugs(client, where, parameters)
     logging.info("Bugzilla search returned %d bugs", len(bugs))
     return bugs
 
 
-def fetch_bugs(ids: set[int]) -> dict[int, dict]:
-    """Return the given bugs that are public, so visible to Bugzilla's API."""
-    ordered = sorted(ids)
-    bugs = {}
-    for start in range(0, len(ordered), 200):
-        batch = ",".join(map(str, ordered[start : start + 200]))
-        for bug in get_json(
-            f"{BUGZILLA_URL}/rest/bug", bugzilla_params() | {"id": batch}
-        )["bugs"]:
-            bugs[bug["id"]] = bug
-    return bugs
+def fetch_bugs(client, ids: set[int]) -> dict[int, dict]:
+    """Return the given bugs that are public."""
+    from google.cloud import bigquery
+
+    return query_bugs(
+        client,
+        "id IN UNNEST(@ids)",
+        [bigquery.ArrayQueryParameter("ids", "INT64", sorted(ids))],
+    )
 
 
 def in_scope(bug: dict) -> bool:
-    """Apply the scope rules, except the Treeherder check on Unspecified bugs."""
+    """Return whether a bug is a desktop Firefox bug filed in the period."""
     platform, product = bug["platform"], bug["product"]
-    # Security bugs are left out until including them is approved.
+    # BUGS_VIEW holds public bugs only, so security bugs never reach this.
     return (
-        not bug.get("groups")
-        and bug["creation_time"] >= SINCE_DATE
+        bug["creation_time"] >= SINCE_DATE
         and product not in EXCLUDED_PRODUCTS
         and (bug["op_sys"].startswith("Windows") or bug["op_sys"] in DESKTOP_OS)
-        and (
-            platform == "Desktop"
-            or (platform == "All" and product == "Firefox")
-            or (platform == "Unspecified" and is_intermittent(bug))
-        )
+        and (platform == "Desktop" or (platform == "All" and product == "Firefox"))
     )
 
 
@@ -115,58 +91,3 @@ def is_intermittent(bug: dict) -> bool:
     return "intermittent-failure" in bug["keywords"] or bug["summary"].startswith(
         ("Intermittent", "Perma")
     )
-
-
-def is_firefox_tree(tree: str) -> bool:
-    return tree in FIREFOX_TREES or tree.startswith("mozilla-esr")
-
-
-def desktop_failures(bug_id: int) -> Counter:
-    """Count Treeherder failures per desktop platform, on Firefox trees only."""
-    failures = get_json(
-        TREEHERDER_URL,
-        {
-            "bug": bug_id,
-            "startday": SINCE_DATE,
-            "endday": date.today().isoformat(),
-            "tree": "all",
-        },
-    )
-    return Counter(
-        failure["platform"]
-        for failure in failures
-        if failure["platform"].startswith(DESKTOP_TREEHERDER_PLATFORMS)
-        and is_firefox_tree(failure["tree"])
-    )
-
-
-def add_treeherder_failures(
-    bugs: dict[int, dict], earlier: dict[int, tuple[int, list[str]]] | None = None
-) -> dict[int, dict]:
-    """Add desktop failure counts to intermittents; drop Unspecified ones with none.
-
-    Parameters
-    ----------
-    bugs
-        Bugs by ID.
-    earlier
-        Stored (count, platforms) of bugs loaded before. Treeherder keeps only
-        about 120 days, so a stored count higher than today's is kept.
-    """
-    earlier = earlier or {}
-    intermittents = [bug for bug in bugs.values() if is_intermittent(bug)]
-    logging.info("Checking %d intermittent bugs on Treeherder", len(intermittents))
-    for bug in intermittents:
-        failures = desktop_failures(bug["id"])
-        count, platforms = sum(failures.values()), set(failures)
-        stored_count, stored_platforms = earlier.get(bug["id"], (0, []))
-        if stored_count > count:
-            count = stored_count
-            platforms |= set(stored_platforms)
-        bug["desktop_failure_count"] = count or None
-        bug["desktop_failure_platforms"] = sorted(platforms)
-    return {
-        bug_id: bug
-        for bug_id, bug in bugs.items()
-        if bug["platform"] != "Unspecified" or bug.get("desktop_failure_count")
-    }
