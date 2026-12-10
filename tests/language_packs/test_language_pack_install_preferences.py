@@ -6,6 +6,7 @@ from urllib.parse import quote
 
 import pytest
 import requests
+from auto_fxui.locale_setup import check_nightly_langpack_status, nightly_langpack_url
 from auto_fxui.page_object import AboutPrefs
 from selenium.webdriver import Firefox
 
@@ -16,8 +17,6 @@ def test_case():
 
 
 LANGUAGES = [("it", "Lingua")]
-# Language packs work on any platform, and there's no Windows Nightly folder for them
-NIGHTLY_LANGPACK_URL = "https://archive.mozilla.org/pub/firefox/nightly/latest-mozilla-central-l10n/linux-x86_64/xpi/firefox-{version}.{locale}.langpack.xpi"
 
 
 @pytest.fixture()
@@ -25,15 +24,11 @@ def nightly_langpacks(driver: Firefox, browser_name: str):
     """On Nightly, point Firefox at its own language packs, since AMO only has Beta and Release ones."""
     if browser_name != "Nightly":
         return
-    fx_version = driver.capabilities["browserVersion"]
     results = []
     for locale, _ in LANGUAGES:
-        url = NIGHTLY_LANGPACK_URL.format(version=fx_version, locale=locale)
+        url = nightly_langpack_url(driver, locale)
         response = requests.get(url, timeout=60)
-        # The archive only keeps the newest Nightly's language packs
-        if response.status_code == 404:
-            pytest.skip(f"No Nightly language pack for {fx_version}: {url}")
-        response.raise_for_status()
+        check_nightly_langpack_status(response)
         sha256 = hashlib.sha256(response.content).hexdigest()
         # Firefox won't install a language pack listed without its ID and version
         with zipfile.ZipFile(io.BytesIO(response.content)) as xpi:
