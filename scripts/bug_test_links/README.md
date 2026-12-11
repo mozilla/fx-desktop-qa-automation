@@ -29,15 +29,21 @@ Runs never overlap; a new one waits.
 
 | Input | Default | Meaning |
 |---|---|---|
-| `since_date` | `2026-10-13` | Only bugs and TestRail runs created on or after it |
+| `since_date` | `2026-06-01` | Only bugs and TestRail runs created on or after it |
 | `load_mode` | `incremental` | `incremental` fetches what changed since the last load; `full` rebuilds every table |
 | `score_yield` | on | Score after loading |
+
+**Changing the period:** run with `load_mode=full` and the new `since_date`, then set
+the same date as the default in `bug-test-links-to-bq.yml` (the input and the `check`
+job's fallback), `test-yield-to-bq.yml`, `common.py` and the tables here. Scheduled runs
+use those defaults, and an incremental run whose `since_date` differs from the last
+load's stops.
 
 **`test-yield-to-bq.yml`** scores only. Run it by hand to try other weights.
 
 | Input | Default | Meaning |
 |---|---|---|
-| `since_date` | `2026-10-13` | Use the same date as the load |
+| `since_date` | `2026-06-01` | Use the same date as the load |
 | `weights` | from `yield_config.toml` | e.g. `U=0.3,F=0.2,S=0.3,R=0.2`; positive, summing to 1 |
 
 Collect signs in to Google Cloud with Workload Identity Federation as
