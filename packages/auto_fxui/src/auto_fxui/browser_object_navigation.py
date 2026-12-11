@@ -1778,10 +1778,67 @@ class Navigation(BasePage):
             return False
 
     @BasePage.context_chrome
+    def record_requests(self, prefix: str) -> BasePage:
+        """Start recording the URLs of HTTP requests that start with `prefix`, forgetting earlier ones."""
+        # The observer sees each request as Firefox sends it, before any server redirect.
+        self.driver.execute_script(
+            """
+            const [prefix] = arguments;
+            if (!window.starfoxRequests) {
+              window.starfoxRequests = { prefix, urls: [] };
+              Services.obs.addObserver(
+                subject => {
+                  const url = subject.QueryInterface(Ci.nsIChannel).URI.spec;
+                  if (url.startsWith(window.starfoxRequests.prefix)) {
+                    window.starfoxRequests.urls.push(url);
+                  }
+                },
+                "http-on-modify-request"
+              );
+            }
+            window.starfoxRequests.prefix = prefix;
+            window.starfoxRequests.urls = [];
+            """,
+            prefix,
+        )
+        return self
+
+    @BasePage.context_chrome
+    def wait_for_requests(self, until_prefix: str = "") -> list[str]:
+        """Wait until a request starting with `until_prefix` is recorded and return all recorded URLs."""
+
+        def _recorded(_) -> list[str]:
+            urls = self.driver.execute_script(
+                "return window.starfoxRequests ? window.starfoxRequests.urls : [];"
+            )
+            return urls if any(u.startswith(until_prefix) for u in urls) else []
+
+        return self.wait.until(
+            _recorded, message=f"No request starting with {until_prefix} was recorded"
+        )
+
+    @BasePage.context_chrome
+    def get_search_submission(self, term: str) -> str:
+        """Return the URL the default search engine builds for `term`."""
+        return self.driver.execute_async_script(
+            """
+            const [term, done] = arguments;
+            const { SearchService } = ChromeUtils.importESModule(
+              "moz-src:///toolkit/components/search/SearchService.sys.mjs"
+            );
+            SearchService.getDefault().then(e => done(e.getSubmission(term).uri.spec)).catch(() => done(""));
+            """,
+            term,
+        )
+
+    @BasePage.context_chrome
     def end_private_session(self) -> BasePage:
         """Click 'End Private Session' toolbar button then confirm with 'Delete session data'."""
         self.click_on("end-private-session-button")
-        self.click_on("delete-session-data-button")
+        self.element_clickable("delete-session-data-button")
+        self.actions.move_to_element(
+            self.get_element("delete-session-data-button")
+        ).click().perform()
         return self
 
     @BasePage.context_chrome

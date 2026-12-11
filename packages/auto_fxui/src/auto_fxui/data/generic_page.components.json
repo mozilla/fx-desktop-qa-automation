@@ -324,7 +324,7 @@
     }
   },
   "duckduckgo-related-search-shortcut": {
-    "selectorData": "a.js-related-searches-link",
+    "selectorData": ".related-searches a[href*='origin=related']",
     "strategy": "css",
     "groups": [],
     "comment": {

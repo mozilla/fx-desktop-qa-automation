@@ -48,3 +48,5 @@ jobs:
       linux_tarball_link: ${{ inputs.linux_tarball_link }}
       dry_run: ${{ inputs.dry_run }}
       fx_channel: nightly
+    secrets:
+      CI_WAF_TOKEN: ${{ secrets.CI_WAF_TOKEN }}
