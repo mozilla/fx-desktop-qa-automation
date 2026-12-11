@@ -26,13 +26,6 @@
       "doNotCache"
     ]
   },
-  "pdf-text-containing": {
-    "selectorData": "//div[contains(@class, 'textLayer')]//span[contains(text(), '{text}')]",
-    "strategy": "xpath",
-    "groups": [
-      "doNotCache"
-    ]
-  },
   "html-body": {
     "selectorData": "html",
     "strategy": "tag",
