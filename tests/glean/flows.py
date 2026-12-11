@@ -18,6 +18,9 @@ IMAGE_PAGE_URL = "https://www.python.org/"
 # No public signal for SearchSERPTelemetry readiness; buffer before refreshing a SERP
 SERP_TELEMETRY_SETTLE_SECONDS = 3
 
+# Bing's redirect marker: on a SERP served through it, Firefox counts a refresh as an engagement
+REDIRECTED_SERP_MARKER = "rdr=1"
+
 ENTRY_PREFS: dict[str, list[tuple]] = {
     "urlbar_handoff": [
         ("browser.newtabpage.activity-stream.testing.shouldInitializeFeeds", True),
@@ -637,6 +640,20 @@ def block_if_no_related_search(driver: Firefox, engine: str) -> None:
         reason = None
     if reason:
         pytest.skip(f"Blocked by a missing related-searches component: {reason}")
+
+
+def block_if_redirected_serp(driver: Firefox) -> None:
+    """
+    Skip as Blocked when Bing served the SERP through its rdr=1 redirect.
+
+    Call from a test's except block, only for the refresh_navigation action.
+    """
+    try:
+        url = driver.current_url or ""
+    except Exception:
+        url = ""
+    if REDIRECTED_SERP_MARKER in url:
+        pytest.skip(f"Blocked by a redirected SERP: {REDIRECTED_SERP_MARKER} in {url}")
 
 
 def run_entry(driver: Firefox, entry: str, search_term: str, params: dict = None):
