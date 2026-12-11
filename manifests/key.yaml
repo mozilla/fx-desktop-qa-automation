@@ -205,6 +205,14 @@ address_bar_and_search:
     splits:
       - smoke
       - ci-extended
+  test_search_code_google_us_context:
+    result: pass
+    splits:
+      - functional1
+  test_search_code_google_us_new_tab_searchbox:
+    result: pass
+    splits:
+      - functional1
   test_search_engine_result_page_load_on_reload:
     comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2054122
     result: unstable
