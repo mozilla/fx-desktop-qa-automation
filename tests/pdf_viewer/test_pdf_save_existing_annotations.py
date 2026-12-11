@@ -104,9 +104,7 @@ def test_pdf_save_existing_annotations(
 
     # Step 2: Add a text comment and a text annotation on different pages, then save.
     pdf_viewer.jump_to_page(1)
-    paragraph = pdf_viewer.get_element(
-        "pdf-text-containing", labels=["Surplus machinery"]
-    )
+    paragraph = pdf_viewer.get_text_element("Surplus machinery")
     pdf_viewer.highlight_pdf_text(paragraph)
     pdf_viewer.add_comment_to_selected_highlight(COMMENT)
     pdf_viewer.click_on("toolbar-highlight")

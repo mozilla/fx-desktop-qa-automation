@@ -1234,19 +1234,16 @@ pdf_viewer:
     splits:
       - functional1
   test_pdf_paragraph_comment_can_be_deleted:
-    comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2102833
-    result: unstable
+    result: pass
     splits:
       - functional1
   test_pdf_paragraph_comment_can_be_edited:
-    comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2102833
-    result: unstable
+    result: pass
     splits:
       - functional1
       - nightly
   test_pdf_paragraph_comments_are_saved:
-    comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2102833
-    result: unstable
+    result: pass
     splits:
       - functional1
   test_pdf_prefilled_input_data:

@@ -500,6 +500,24 @@ class GenericPdf(BasePage):
         dropdown_option.click()
         return dropdown_option
 
+    @BasePage.context_content
+    def get_text_element(self, text: str) -> WebElement:
+        """Return the smallest rendered text layer element whose text contains `text`."""
+        # PDF.js may split a line into several spans and use special spaces, so
+        # compare whole texts with every kind of whitespace collapsed.
+        script = r"""
+            const norm = s => s.replace(/\s+/g, " ").trim();
+            const wanted = norm(arguments[0]);
+            const found = [...document.querySelectorAll(".textLayer span")]
+              .filter(el => norm(el.textContent).includes(wanted));
+            found.sort((a, b) => a.textContent.length - b.textContent.length);
+            return found[0] || null;
+        """
+        return self.wait.until(
+            lambda _: self.driver.execute_script(script, text),
+            message=f"No rendered PDF text contains {text!r}",
+        )
+
     def get_first_text_element(self) -> WebElement:
         """Return the first rendered text span in the PDF."""
 
