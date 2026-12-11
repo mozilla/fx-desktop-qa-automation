@@ -1822,7 +1822,7 @@ class Navigation(BasePage):
     ) -> BasePage:
         """Check the first request to `search_prefix`, before any redirect, carries `client=<expected>`."""
         requests = self.wait_for_requests(until_prefix=search_prefix)
-        # Take the first match: later ones may be server redirects that rewrite `client`.
+        # First URL only; server redirects may rewrite `client`.
         sent = next(url for url in requests if url.startswith(search_prefix))
         client = parse_qs(urlparse(sent).query).get("client")
         # The message shows what the engine builds, to tell a wrong code from a wrong request.
