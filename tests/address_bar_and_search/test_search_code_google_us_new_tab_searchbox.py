@@ -42,7 +42,6 @@ def test_search_code_google_us_new_tab_searchbox(driver: Firefox, google_search_
     newtab.element_clickable("newtab-searchbar-input")
     nav.record_requests(GOOGLE)
     search_input = newtab.get_element("newtab-searchbar-input")
-    search_input.clear()
     search_input.send_keys(SEARCH_TERM + Keys.ENTER)
     nav.expect_search_client_code(
         SEARCH_TERM, codes["new_tab_searchbox"], GOOGLE_SEARCH
