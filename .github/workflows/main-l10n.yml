@@ -336,7 +336,7 @@ jobs:
         shell: pwsh
         run: |
           Invoke-WebRequest -Uri $env:GECKO_DOWNLOAD_URL -OutFile "geckodriver.zip"
-          unzip geckodriver.zip
+          Expand-Archive -Path geckodriver.zip -DestinationPath . -Force
           echo "$env:GITHUB_WORKSPACE" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
       - name: Download Beta
