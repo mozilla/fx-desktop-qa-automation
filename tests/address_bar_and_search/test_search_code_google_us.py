@@ -24,7 +24,7 @@ def add_to_prefs_list():
 def test_search_code_google_us(driver: Firefox, google_search_codes):
     """
     C3029765 - Default Search Code: Google - US
-    This tests searching via Awesomebar and selected text
+    This tests searching via the Awesomebar
     """
     # Instantiate objects
     nav = Navigation(driver)
