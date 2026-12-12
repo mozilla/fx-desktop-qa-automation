@@ -55,3 +55,6 @@ def test_enable_disable_form_autofill_cc(
 
     # make sure autofill dropdown does not appear
     autofill_popup.ensure_autofill_dropdown_not_visible()
+
+
+# Bug 2049441: CI selection diagnostic.

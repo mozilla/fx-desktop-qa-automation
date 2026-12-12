@@ -47,3 +47,6 @@ def test_name_attribute_selection(
     assert expected_name == actual_value, (
         f"Expected {expected_name}, but got {actual_value}"
     )
+
+
+# Bug 2049441: CI selection diagnostic.

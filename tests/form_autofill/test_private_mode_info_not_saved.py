@@ -49,3 +49,6 @@ def test_private_mode_info_not_saved(
 
     # Confirm no saved addresses
     about_prefs_addresses.element_visible("no-addresses")
+
+
+# Bug 2049441: CI selection diagnostic.
