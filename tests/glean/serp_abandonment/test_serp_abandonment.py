@@ -9,6 +9,7 @@ from tests.glean.flows import (
     ENTRY_PREFS,
     SEARCH_TERM,
     block_if_bot_challenge,
+    block_if_redirected_serp,
     run_abandonment,
 )
 from tests.glean.utils import load_cases, skip_if_unstable
@@ -63,6 +64,8 @@ def test_serp_abandonment(driver: Firefox, case: dict):
         events = glean.poll_glean_metric(METRIC, case["expected"])
     except Exception:
         block_if_bot_challenge(driver)
+        if case["action"] == "refresh_navigation":
+            block_if_redirected_serp(driver)
         raise
 
     # The matched abandonment must carry a well-formed UUID impression_id
