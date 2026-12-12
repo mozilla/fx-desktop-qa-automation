@@ -2,7 +2,7 @@ import logging
 import re
 import time
 from typing import Callable, Literal
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 from selenium.common.exceptions import (
     InvalidSessionIdException,
@@ -1816,6 +1816,22 @@ class Navigation(BasePage):
         return self.wait.until(
             _recorded, message=f"No request starting with {until_prefix} was recorded"
         )
+
+    def expect_search_client_code(
+        self, term: str, expected: str, search_prefix: str
+    ) -> BasePage:
+        """Check the first request to `search_prefix`, before any redirect, carries `client=<expected>`."""
+        requests = self.wait_for_requests(until_prefix=search_prefix)
+        # First URL only; server redirects may rewrite `client`.
+        sent = next(url for url in requests if url.startswith(search_prefix))
+        client = parse_qs(urlparse(sent).query).get("client")
+        # The message shows what the engine builds, to tell a wrong code from a wrong request.
+        assert client == [expected], (
+            f"Expected client={expected} in {sent}. "
+            f"The search engine builds {self.get_search_submission(term)}. "
+            f"Requests, in order: {requests}"
+        )
+        return self
 
     @BasePage.context_chrome
     def get_search_submission(self, term: str) -> str:
