@@ -1706,7 +1706,8 @@ security_and_privacy:
     result: covered-in-tree
     splits: []
   test_data_clearance_from_private_window_can_be_canceled:
-    result: pass
+    comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2097332
+    result: unstable
     splits:
       - functional2
   test_detected_blocked_trackers_found:
@@ -1850,7 +1851,8 @@ security_and_privacy:
     splits:
       - functional2
   test_sidebar_removed_on_end_private_session:
-    result: pass
+    comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2097336
+    result: unstable
     splits:
       - functional2
   test_social_media_trackers_displayed_subpanel:
@@ -2432,7 +2434,8 @@ tabs:
     splits:
       - functional2
   test_manage_split_view_footer_menu:
-    result: pass
+    comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2097323
+    result: unstable
     splits:
       - functional2
   test_move_multi_selected_tabs:
@@ -2562,7 +2565,8 @@ tabs:
       - nightly
 theme_and_toolbar:
   test_customize_themes_and_redirect:
-    result: pass
+    comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2097320
+    result: unstable
     splits:
       - smoke
       - exclude_nightly
