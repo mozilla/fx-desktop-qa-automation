@@ -42,8 +42,8 @@ def test_enable_disable_form_autofill_cc(
     # navigate to prefs
     about_prefs.open()
 
-    # toggle autofill cc option
-    about_prefs.click_on("save-and-fill-payment-methods")
+    # A native click hits the nested options, not the checkbox
+    about_prefs.js_click_on("save-and-fill-payment-methods")
 
     # open credit card autofill page and select field
     credit_card_autofill.open()
