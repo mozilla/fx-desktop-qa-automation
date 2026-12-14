@@ -7,7 +7,7 @@ EDITED_COMMENT = "Edited paragraph comment"
 KEPT_COMMENT = "Second paragraph comment"
 DELETED_COMMENT = "Third paragraph comment to delete"
 PARAGRAPHS = (
-    "START HERE: Employers must ensure",
+    "Employers must ensure",
     "Employees must complete",
     "All employees can choose",
 )
@@ -41,9 +41,7 @@ def test_pdf_paragraph_comments_are_saved(
     for paragraph_text, comment in zip(
         PARAGRAPHS, (ORIGINAL_COMMENT, KEPT_COMMENT, DELETED_COMMENT)
     ):
-        paragraph = pdf_viewer.get_element(
-            "pdf-text-containing", labels=[paragraph_text]
-        )
+        paragraph = pdf_viewer.get_text_element(paragraph_text)
         pdf_viewer.element_visible(paragraph)
         pdf_viewer.highlight_pdf_text(paragraph)
         new_highlights = [
