@@ -30,14 +30,12 @@ def test_split_view_context_menu_two_selected_tabs(
     C3903454 - Verify that the Split View context menu option is working when two tabs are selected in Horizontal and Vertical mode
     """
     # Instantiate objects
-
     tabs = TabBar(driver)
     context_menu = ContextMenu(driver)
     sidebar = Sidebar(driver)
     split_view = SplitView(driver)
     nav = Navigation(driver)
 
-    # Enable vertical tabs when required
     if vertical_tabs:
         nav.toggle_vertical_tabs()
         sidebar.expect_sidebar_expanded()
@@ -45,23 +43,18 @@ def test_split_view_context_menu_two_selected_tabs(
             sidebar.click_sidebar_button()
             sidebar.expect_sidebar_expanded(False)
 
-    # Open two tabs and wait for open
     tabs.open_urls_in_tabs(URLS, open_first_in_current_tab=True)
     tabs.wait_for_num_tabs(len(URLS))
 
-    # Select two tabs
     selected_tabs = tabs.select_multiple_tabs_by_indices([1, 2], sys_platform)
 
-    # Open the context menu and verify that the "Open in Split View" option is displayed
     tabs.context_click(selected_tabs[1])
     context_menu.element_visible("context-menu-add-split-view")
     context_menu.element_attribute_contains(
         "context-menu-add-split-view", "label", "Open in Split View"
     )
-    # Create Split View
     context_menu.click_and_hide_menu("context-menu-add-split-view")
 
-    # Verify that Split View is active with two tabs and correct URL on each side
     split_view.expect_split_view_active()
     split_view.expect_panel_url(SplitView.LEFT, URLS[0])
     split_view.expect_panel_url(SplitView.RIGHT, URLS[1])
