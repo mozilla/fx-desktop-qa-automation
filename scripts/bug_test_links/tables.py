@@ -28,15 +28,9 @@ def bug_row(bug: dict, ingested_at: str) -> dict:
         "severity": bug.get("severity"),
         "priority": bug.get("priority"),
         "keywords": bug["keywords"],
-        "regressed_by": bug.get("regressed_by") or [],
-        "firefox_status": [
-            {"version": key.removeprefix("cf_status_firefox"), "status": value}
-            for key, value in bug.items()
-            if key.startswith("cf_status_firefox") and value not in (None, "---")
-        ],
+        "is_regression": bool(bug.get("is_regression")),
+        "firefox_status": bug["firefox_status"],
         "is_intermittent": is_intermittent(bug),
-        "desktop_failure_count": bug.get("desktop_failure_count"),
-        "desktop_failure_platforms": bug.get("desktop_failure_platforms", []),
         "creation_time": bug["creation_time"],
         "last_change_time": bug.get("last_change_time"),
         "url": f"{BUGZILLA_URL}/show_bug.cgi?id={bug['id']}",
@@ -63,7 +57,7 @@ def schemas():
         field("severity", "STRING"),
         field("priority", "STRING"),
         field("keywords", "STRING", "REPEATED"),
-        field("regressed_by", "INT64", "REPEATED"),
+        field("is_regression", "BOOL"),
         field(
             "firefox_status",
             "RECORD",
@@ -71,8 +65,6 @@ def schemas():
             (field("version", "STRING"), field("status", "STRING")),
         ),
         field("is_intermittent", "BOOL"),
-        field("desktop_failure_count", "INT64"),
-        field("desktop_failure_platforms", "STRING", "REPEATED"),
         field("creation_time", "TIMESTAMP", "REQUIRED"),
         field("last_change_time", "TIMESTAMP"),
         field("url", "STRING"),

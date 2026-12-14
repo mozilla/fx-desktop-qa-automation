@@ -53,6 +53,15 @@
       "location": "On each version card of the addon's \"See all versions\" page on addons.mozilla.org"
     }
   },
+  "nightly-langpack-link": {
+    "selectorData": "a[href$='/{name}']",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "Link to a language pack .xpi, by file name",
+      "location": "Nightly's language pack folder on archive.mozilla.org"
+    }
+  },
   "language-addons-subpage-version-history": {
     "selectorData": "a.AddonMoreInfo-version-history-link",
     "strategy": "css",

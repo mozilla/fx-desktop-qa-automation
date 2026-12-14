@@ -19,9 +19,8 @@ def test_case():
 
 def test_ai_controls_elements_keyboard_accessible(about_prefs: AboutPrefs):
     """
-    C3276002 - Each AI Controls element (killswitch toggle, chatbot select,
-    translations select) is reachable via keyboard TAB navigation and
-    responds to focus.
+    C3276002 - The killswitch toggle takes focus, and TAB from it reaches the
+    chatbot and translations selects.
     """
     about_prefs.navigate_to_ai_controls()
 
@@ -62,22 +61,20 @@ def test_ai_controls_elements_keyboard_accessible(about_prefs: AboutPrefs):
 
 def test_ai_controls_toggle_activates_via_keyboard(about_prefs: AboutPrefs):
     """
-    C3276002 - The killswitch toggle can be activated by the keyboard
-    (Space) and its aria-pressed state flips.
+    C3276002 - Pressing Space on the focused killswitch toggle opens the
+    block confirmation dialog; Escape cancels it and leaves AI unblocked.
     """
     about_prefs.navigate_to_ai_controls()
     toggle = about_prefs.get_element("ai-controls-toggle")
+    about_prefs.expect_ai_killswitch_state(pressed=False)
 
-    initial = toggle.get_attribute("aria-pressed")
     about_prefs.driver.execute_script("arguments[0].focus();", toggle)
     about_prefs.actions.send_keys(Keys.SPACE).perform()
 
-    # Dismiss the confirmation dialog so we don't leave state changed for
-    # follow-on tests: press Escape.
-    about_prefs.actions.send_keys(Keys.ESCAPE).perform()
-
-    # After Escape the pressed state should be unchanged from `initial`; the
-    # meaningful assertion is that the keypress reached the control at all
-    # (i.e. it was focused and interactive).
-    about_prefs.expect(lambda _: toggle.get_attribute("aria-pressed") == initial)
+    # The dialog only opens if Space activated the toggle
+    about_prefs.element_visible("ai-controls-disable-dialog-button")
     logging.info("AI Controls toggle responds to keyboard activation")
+
+    about_prefs.actions.send_keys(Keys.ESCAPE).perform()
+    about_prefs.element_not_visible("ai-controls-disable-dialog-button")
+    about_prefs.expect_ai_killswitch_state(pressed=False)

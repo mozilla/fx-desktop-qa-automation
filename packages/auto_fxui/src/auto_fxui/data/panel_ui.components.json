@@ -109,6 +109,15 @@
       "location": "Firefox menu"
     }
   },
+  "report-broken-site-main": {
+    "selectorData": "appMenu-report-broken-site-button",
+    "strategy": "id",
+    "groups": ["doNotCache"],
+    "comment": {
+      "description": "Report broken site item in the menu's main view (bug 2091207, Nightly from 2026-11-27); disabled until the page can be reported",
+      "location": "Firefox menu"
+    }
+  },
   "report-broken-site": {
     "selectorData": "appMenu_help_reportBrokenSite",
     "strategy": "id",
