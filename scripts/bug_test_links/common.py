@@ -3,7 +3,7 @@
 import os
 from datetime import datetime, timezone
 
-SINCE_DATE = os.environ.get("SINCE_DATE") or "2026-10-13"
+SINCE_DATE = os.environ.get("SINCE_DATE") or "2026-06-01"
 
 
 def since_epoch() -> int:
