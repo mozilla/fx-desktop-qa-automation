@@ -39,10 +39,10 @@ class GenericPage(BasePage):
         "Cloudflare": "__cf_chl_tk",
     }
 
-    # Bing renders this container even when it decides not to serve ads to an IP; a
-    # rendered container with no aclick links means "no ads", not a broken page.
+    # Bing sometimes serves a complete SERP with no ads to an IP; a rendered results
+    # container with no aclick links means "no ads", not a broken page.
     NO_ADS_MARKERS = {
-        "Bing": ("b_ads_magazine_container", "bing.com/aclick"),
+        "Bing": ('id="b_results"', "bing.com/aclick"),
     }
 
     @BasePage.context_content
