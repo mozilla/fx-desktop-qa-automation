@@ -505,10 +505,10 @@ class GenericPdf(BasePage):
         """Return the smallest rendered text layer element whose text contains `text`."""
         # PDF.js may split a line into several spans and use special spaces, so
         # compare whole texts with every kind of whitespace collapsed.
-        script = r"""
+        script = self.js_selectors() + r"""
             const norm = s => s.replace(/\s+/g, " ").trim();
             const wanted = norm(arguments[0]);
-            const found = [...document.querySelectorAll(".textLayer span")]
+            const found = [...document.querySelectorAll(sel["pdf-text-span"])]
               .filter(el => norm(el.textContent).includes(wanted));
             found.sort((a, b) => a.textContent.length - b.textContent.length);
             return found[0] || null;
