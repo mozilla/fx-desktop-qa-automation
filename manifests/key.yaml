@@ -1139,6 +1139,11 @@ password_manager:
   test_username_edit_captured_in_dismissed_doorhanger:
     result: covered-in-tree
     splits: []
+  test_vulnerable_password_banner_display_for_vulnerable_account:
+    result: pass
+    splits:
+      - functional1
+      - exclude_nightly
 pdf_viewer:
   test_add_image_pdf:
     comment: https://bugzilla.mozilla.org/show_bug.cgi?id=1982852
