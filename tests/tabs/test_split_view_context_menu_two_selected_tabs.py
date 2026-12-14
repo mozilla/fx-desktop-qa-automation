@@ -29,7 +29,7 @@ def test_split_view_context_menu_two_selected_tabs(
     """
     C3903454 - Verify that the Split View context menu option is working when two tabs are selected in Horizontal and Vertical mode
     """
-    # Initialize browser objects
+    # Instantiate objects
 
     tabs = TabBar(driver)
     context_menu = ContextMenu(driver)
