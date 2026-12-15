@@ -956,8 +956,8 @@
     }
   },
   "popup-notification-add": {
-    "selectorData": "popup-notification-primary-button",
-    "strategy": "class",
+    "selectorData": "#addon-webext-permissions-notification .popup-notification-primary-button",
+    "strategy": "css",
     "groups": [],
     "comment": {
       "description": "Popup notification add button",
@@ -970,6 +970,15 @@
     "groups": [],
     "comment": {
       "description": "Popup notification cancel button",
+      "location": "Hangs from the Extensions button in toolbar once the extension is added to Firefox"
+    }
+  },
+  "addon-installed-ok-button": {
+    "selectorData": "#appMenu-addon-installed-notification .popup-notification-primary-button",
+    "strategy": "css",
+    "groups": [],
+    "comment": {
+      "description": "OK button of the panel saying an extension was added; scoped so it can't match the closing permission prompt's Add button",
       "location": "Hangs from the Extensions button in toolbar once the extension is added to Firefox"
     }
   },
