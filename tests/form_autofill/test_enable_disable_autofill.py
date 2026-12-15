@@ -19,14 +19,14 @@ def test_enable_disable_autofill(
     about_prefs: AboutPrefs,
     address_autofill: AddressFill,
     autofill_popup: AutofillPopup,
-    region: str,
 ):
     """
     C122347, tests that after filling autofill and disabling it in settings that
     the autofill popups do not appear.
 
     Arguments:
-        about_prefs: AboutPrefs instance (privacy category)
+        about_prefs: AboutPrefs instance (passwordsAutofill category)
+        address_autofill: AddressFill instance
         autofill_popup: AutofillPopup instance
     """
     address_autofill.open()
@@ -34,14 +34,12 @@ def test_enable_disable_autofill(
     # scroll to first form field
     address_autofill.scroll_to_form_field()
 
-    # Scroll to form field
-    address_autofill.scroll_to_form_field()
-
     # create fake data, fill it in and press submit and save on the doorhanger
     address_autofill.fill_and_save()
 
     about_prefs.open()
-    about_prefs.get_element("save-and-fill-addresses").click()
+    # A native click hits the nested options, not the checkbox
+    about_prefs.js_click_on("save-and-fill-addresses")
 
     address_autofill.open()
 
