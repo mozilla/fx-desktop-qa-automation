@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+from datetime import datetime
 from time import sleep, time
 from typing import Optional
 
@@ -261,6 +262,43 @@ class AboutLogins(BasePage):
             }
         )
 
+    @BasePage.context_chrome
+    def save_login(
+        self,
+        origin: str,
+        username: str,
+        password: str,
+        password_changed: Optional[datetime] = None,
+    ) -> BasePage:
+        """
+        Save a login by script, so it can be dated in the past.
+
+        Parameters
+        ----------
+        password_changed
+            Date to give the login's created, last used and password changed
+            times. Defaults to now.
+        """
+        result = self.driver.execute_async_script(
+            """
+            const [origin, username, password, changedMs, done] = arguments;
+            const login = Cc["@mozilla.org/login-manager/loginInfo;1"]
+              .createInstance(Ci.nsILoginInfo);
+            login.init(origin, origin, null, username, password, "", "");
+            if (changedMs !== null) {
+              login.QueryInterface(Ci.nsILoginMetaInfo);
+              login.timeCreated = login.timeLastUsed = login.timePasswordChanged = changedMs;
+            }
+            Services.logins.addLoginAsync(login).then(() => done(true), e => done(String(e)));
+            """,
+            origin,
+            username,
+            password,
+            int(password_changed.timestamp() * 1000) if password_changed else None,
+        )
+        assert result is True, f"Could not save login for {origin}: {result}"
+        return self
+
     def export_passwords_csv(
         self,
         downloads_folder: str,
@@ -493,6 +531,21 @@ class AboutLogins(BasePage):
             ),
             message=f"{username} not found in saved logins",
         )
+        return self
+
+    def select_login(self, username: str) -> BasePage:
+        """Click the saved login with this username in the login list."""
+        self.wait.until(
+            lambda _: next(
+                (
+                    r
+                    for r in self.get_elements("login-list-item")
+                    if r.is_displayed() and r.get_attribute("username") == username
+                ),
+                None,
+            ),
+            message=f"{username} not found in saved logins",
+        ).click()
         return self
 
     def add_login_and_wait(self, origin: str, username: str, password: str) -> BasePage:
