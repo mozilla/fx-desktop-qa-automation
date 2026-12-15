@@ -21,9 +21,7 @@ def add_to_prefs_list():
 
 def test_pdf_paragraph_comment_can_be_deleted(pdf_viewer: GenericPdf):
     """C3139287: Deleting a comment preserves the highlight on its paragraph."""
-    paragraph = pdf_viewer.get_element(
-        "pdf-text-containing", labels=["START HERE: Employers must ensure"]
-    )
+    paragraph = pdf_viewer.get_text_element("Employers must ensure")
     pdf_viewer.element_visible(paragraph)
     pdf_viewer.highlight_pdf_text(paragraph)
     highlight = pdf_viewer.get_element("added-highlight")

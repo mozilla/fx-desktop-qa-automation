@@ -39,10 +39,9 @@ class GenericPage(BasePage):
         "Cloudflare": "__cf_chl_tk",
     }
 
-    # Bing renders this container even when it decides not to serve ads to an IP; a
-    # rendered container with no aclick links means "no ads", not a broken page.
+    # A rendered Bing results container with no aclick links means "no ads", not a broken page
     NO_ADS_MARKERS = {
-        "Bing": ("b_ads_magazine_container", "bing.com/aclick"),
+        "Bing": ('id="b_results"', "bing.com/aclick"),
     }
 
     @BasePage.context_content
@@ -499,6 +498,27 @@ class GenericPdf(BasePage):
         dropdown_option = self.find_element(selector, value)
         dropdown_option.click()
         return dropdown_option
+
+    @BasePage.context_content
+    def get_text_element(self, text: str) -> WebElement:
+        """Return the smallest rendered text layer element whose text contains `text`."""
+        # PDF.js may split a line into several spans and use special spaces, so
+        # compare whole texts with every kind of whitespace collapsed.
+        script = (
+            self.js_selectors()
+            + r"""
+            const norm = s => s.replace(/\s+/g, " ").trim();
+            const wanted = norm(arguments[0]);
+            const found = [...document.querySelectorAll(sel["pdf-text-span"])]
+              .filter(el => norm(el.textContent).includes(wanted));
+            found.sort((a, b) => a.textContent.length - b.textContent.length);
+            return found[0] || null;
+        """
+        )
+        return self.wait.until(
+            lambda _: self.driver.execute_script(script, text),
+            message=f"No rendered PDF text contains {text!r}",
+        )
 
     def get_first_text_element(self) -> WebElement:
         """Return the first rendered text span in the PDF."""
