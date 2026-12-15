@@ -2,7 +2,7 @@ import pytest
 from auto_fxui.browser_object import ContextMenu, Navigation, Sidebar, SplitView, TabBar
 from selenium.webdriver import Firefox
 
-URLS = ["https://example.com/", "https://www.wikipedia.org/"]
+URLS = ["https://www.youtube.com/", "https://www.wikipedia.org/"]
 
 
 @pytest.fixture()
