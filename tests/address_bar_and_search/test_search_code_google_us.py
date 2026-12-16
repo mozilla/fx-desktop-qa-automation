@@ -34,4 +34,4 @@ def test_search_code_google_us(driver: Firefox, google_search_codes):
     # Search via the Awesomebar
     nav.record_requests(GOOGLE)
     nav.search(SEARCH_TERM)
-    nav.expect_search_client_code(SEARCH_TERM, codes["address_bar"], GOOGLE_SEARCH)
+    nav.verify_search_client_code(SEARCH_TERM, codes["address_bar"], GOOGLE_SEARCH)

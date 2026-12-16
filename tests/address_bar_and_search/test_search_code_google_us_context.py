@@ -37,6 +37,6 @@ def test_search_code_google_us_context(driver: Firefox, google_search_codes):
     example.search_selected_header_via_context_menu()
     nav.record_requests(GOOGLE)
     context_menu.click_and_hide_menu("context-menu-search-selected-text")
-    nav.expect_search_client_code(
+    nav.verify_search_client_code(
         "Example Domain", codes["context_menu"], GOOGLE_SEARCH
     )

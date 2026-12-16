@@ -1817,7 +1817,7 @@ class Navigation(BasePage):
             _recorded, message=f"No request starting with {until_prefix} was recorded"
         )
 
-    def expect_search_client_code(
+    def verify_search_client_code(
         self, term: str, expected: str, search_prefix: str
     ) -> BasePage:
         """Check the first request to `search_prefix`, before any redirect, carries `client=<expected>`."""

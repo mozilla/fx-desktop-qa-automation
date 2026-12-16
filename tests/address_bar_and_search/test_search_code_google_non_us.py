@@ -37,13 +37,13 @@ def test_search_code_google_non_us(driver: Firefox, google_search_codes):
     # Search via Awesomebar
     nav.record_requests(GOOGLE)
     nav.search(SEARCH_TERM)
-    nav.expect_search_client_code(SEARCH_TERM, codes["address_bar"], GOOGLE_SEARCH)
+    nav.verify_search_client_code(SEARCH_TERM, codes["address_bar"], GOOGLE_SEARCH)
     nav.clear_awesome_bar()
 
     # Search via selected text context menu
     example.search_selected_header_via_context_menu()
     nav.record_requests(GOOGLE)
     context_menu.click_and_hide_menu("context-menu-search-selected-text")
-    nav.expect_search_client_code(
+    nav.verify_search_client_code(
         "Example Domain", codes["context_menu"], GOOGLE_SEARCH
     )
