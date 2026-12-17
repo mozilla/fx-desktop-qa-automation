@@ -214,6 +214,30 @@ jobs:
             Start-Process -FilePath "${{ github.workspace }}\setup.exe" -ArgumentList "/S", '/D=C:\Program Files\Custom Firefox' -Wait -NoNewWindow -PassThru
           }
 
+      # Runners have no sound card, so media never starts playing without a virtual one.
+      - name: Set up a virtual audio device (Win)
+        if: ${{ inputs.dry_run != true }}
+        shell: pwsh
+        env:
+          SCREAM_URL: https://github.com/duncanthrax/scream/releases/download/4.0/Scream4.0.zip
+          SCREAM_SHA256: fa33e25f9a46c61e4e0cd83362c51c3d2a45c6fe4091aad7507e240e40f1a520
+        run: |                                                                                                                                                                                                                    
+          $zip = Join-Path $env:RUNNER_TEMP "Scream.zip"                                                                                                                                                                          
+          $dir = Join-Path $env:RUNNER_TEMP "Scream"                                                                                                                                                                              
+          Invoke-WebRequest $env:SCREAM_URL -OutFile $zip                                                                                                                                                                         
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $env:SCREAM_SHA256) { throw "Scream checksum mismatch" }                                                                                                             
+          Expand-Archive $zip -DestinationPath $dir                                                                                                                                                                               
+          $driver = Join-Path $dir "Install\driver\x64"                                                                                                                                                                           
+                                                                                                                                     
+          $cert = (Get-AuthenticodeSignature (Join-Path $driver "Scream.sys")).SignerCertificate                                                                                                                                  
+          $store = [System.Security.Cryptography.X509Certificates.X509Store]::new("TrustedPublisher", "LocalMachine")                                                                                                             
+          $store.Open("ReadWrite"); $store.Add($cert); $store.Close()                                                                                                                                                             
+          Set-Service Audiosrv -StartupType Automatic                                                                                                                                                                             
+          Start-Service Audiosrv                                                                                                                                                                                                  
+          & (Join-Path $dir "Install\helpers\devcon-x64.exe") install (Join-Path $driver "Scream.inf") "*Scream" 
+          if ($LASTEXITCODE -ne 0) { throw "Scream install failed ($LASTEXITCODE)" }                                                                                                                                              
+          Get-CimInstance Win32_SoundDevice | Format-Table Name, Status  
+
       - name: Select Tests (Win)
         id: select
         if: ${{ inputs.test_set != 'glean' }}
