@@ -22,7 +22,9 @@ def add_to_prefs_list():
     return [("pdfjs.enableSplitMerge", True)]
 
 
-def test_pdf_find_after_page_reorder_and_delete(driver: Firefox, pdf_viewer: GenericPdf):
+def test_pdf_find_after_page_reorder_and_delete(
+    driver: Firefox, pdf_viewer: GenericPdf
+):
     """C3969299: Find in page keeps correct match counts after reordering and deleting pages."""
     # Instantiate objects
     find_toolbar = FindToolbar(driver)
@@ -47,7 +49,8 @@ def test_pdf_find_after_page_reorder_and_delete(driver: Firefox, pdf_viewer: Gen
     # Move page 3 in the middle of the view to avoid auto-scrolling during drag.
     page_three = pdf_viewer.get_element("page-thumbnail-image", labels=["3"])
     driver.execute_script(
-        "arguments[0].scrollIntoView({block: 'center', behavior: 'instant'});", page_three
+        "arguments[0].scrollIntoView({block: 'center', behavior: 'instant'});",
+        page_three,
     )
     pdf_viewer.drag_page_after(2, 3)
     expected_pages = [
