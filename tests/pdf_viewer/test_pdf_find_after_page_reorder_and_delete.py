@@ -41,11 +41,14 @@ def test_pdf_find_after_page_reorder_and_delete(driver: Firefox, pdf_viewer: Gen
         message="The term 'time' should appear 6 times in the PDF.",
     )
 
-    # Step 3: Close the find bar for room, move page 1 after page 2, then after page 3 and verify changes.
+    # Step 3: Close the find bar, then move page 1 after page 2, then after page 3.
     find_toolbar.click_on("find-toolbar-close-button")
     pdf_viewer.drag_page_after(1, 2)
-    # Jump to page 3 so the sidebar shows the drag target, to avoid auto-scrolling during drag.
-    pdf_viewer.jump_to_page(3)
+    # Move page 3 in the middle of the view to avoid auto-scrolling during drag.
+    page_three = pdf_viewer.get_element("page-thumbnail-image", labels=["3"])
+    driver.execute_script(
+        "arguments[0].scrollIntoView({block: 'center', behavior: 'instant'});", page_three
+    )
     pdf_viewer.drag_page_after(2, 3)
     expected_pages = [
         original_pages[1],
@@ -62,7 +65,7 @@ def test_pdf_find_after_page_reorder_and_delete(driver: Firefox, pdf_viewer: Gen
     )
 
     # Step 4: Search again and verify all 6 matches remain.
-    find_toolbar.open_with_key_combo()
+    find_toolbar.open()
     find_toolbar.find(SEARCH_TERM)
     find_toolbar.wait.until(
         lambda _: find_toolbar.get_match_args()["total"] == 6,
