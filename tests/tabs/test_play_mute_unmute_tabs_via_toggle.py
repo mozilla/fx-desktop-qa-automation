@@ -35,7 +35,6 @@ def add_to_prefs_list():
     return [("network.cookie.cookieBehavior", "2")]
 
 
-# This test is unstable in Windows GHA for now
 @pytest.mark.audio
 def test_play_mute_unmute_tabs_via_toggle(
     driver: Firefox, sys_platform: str, local_doc_path
