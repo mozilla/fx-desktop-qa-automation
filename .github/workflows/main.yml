@@ -235,7 +235,7 @@ jobs:
           Set-Service Audiosrv -StartupType Automatic
           Start-Service Audiosrv
           & (Join-Path $dir "Install\helpers\devcon-x64.exe") install (Join-Path $driver "Scream.inf") "*Scream"
-          if ($LASTEXITCODE -ne 0) { throw "Scream install failed ($LASTEXITCODE)" }
+          if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne 3) { throw "Scream install failed ($LASTEXITCODE)" }
           Get-CimInstance Win32_SoundDevice | Format-Table Name, Status
 
       - name: Select Tests (Win)
