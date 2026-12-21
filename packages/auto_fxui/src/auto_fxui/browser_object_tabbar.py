@@ -26,7 +26,7 @@ class TabBar(BasePage):
         def __init__(self):
             self.PLAYING = "soundplaying"
             self.MUTED = "muted"
-            self.AUTOPLAY_BLOCKED = "blocked"
+            self.AUTOPLAY_BLOCKED = "activemedia-blocked"
             self.PIP = "pictureinpicture"
 
     MEDIA_STATUS = MediaStatus()
