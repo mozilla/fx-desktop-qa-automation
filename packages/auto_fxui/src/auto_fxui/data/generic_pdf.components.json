@@ -418,6 +418,17 @@
       "location": "The annotation layer of a page in a reopened pdf document"
     }
   },
+  "saved-freehand-highlight": {
+    "selectorData": ".annotationLayer .inkAnnotation",
+    "strategy": "css",
+    "groups": [
+      "doNotCache"
+    ],
+    "comment": {
+      "description": "A freehand highlight loaded from a saved PDF file",
+      "location": "The annotation layer of a page in a reopened PDF document"
+    }
+  },
   "saved-text": {
     "selectorData": ".annotationLayer .freeTextAnnotation",
     "strategy": "css",

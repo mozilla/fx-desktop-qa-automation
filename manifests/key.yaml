@@ -1262,6 +1262,10 @@ pdf_viewer:
     result: pass
     splits:
       - functional1
+  test_pdf_scanned_highlight_is_saved:
+    result: pass
+    splits:
+      - functional1
   test_pdf_sidebar_resize_maximized:
     result: pass
     splits:
