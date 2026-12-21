@@ -2492,7 +2492,10 @@ tabs:
       - nightly
   test_play_mute_unmute_tabs_via_toggle:
     comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2056387
-    result: unstable
+    result:
+      linux: unstable
+      mac: unstable
+      win: pass
     splits:
       - functional2
       - exclude_xvfb
