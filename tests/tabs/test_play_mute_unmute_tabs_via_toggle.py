@@ -70,7 +70,8 @@ def test_play_mute_unmute_tabs_via_toggle(
     for i in [2, 3]:
         tabs.element_attribute_is(tabs.get_tab(i), "multiselected", "true")
 
-    tabs.element_attribute_is(tabs.get_tab(2), "activemedia-blocked", "true")
+    for i in [2, 3]:
+        tabs.expect_tab_sound_status(i, tabs.MEDIA_STATUS.AUTOPLAY_BLOCKED)
 
     for _ in range(2):
         # Click Play button
