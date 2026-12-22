@@ -209,6 +209,14 @@ address_bar_and_search:
     splits:
       - smoke
       - ci-extended
+  test_search_code_google_us_context:
+    result: pass
+    splits:
+      - functional1
+  test_search_code_google_us_new_tab_searchbox:
+    result: pass
+    splits:
+      - functional1
   test_search_engine_result_page_load_on_reload:
     comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2054122
     result: unstable
@@ -929,8 +937,7 @@ notifications:
     result: covered-in-tree
     splits: []
   test_webextension_completed_installation_successfully_displayed:
-    comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2082171
-    result: unstable
+    result: pass
     splits:
       - functional1
 password_manager:
@@ -2485,7 +2492,10 @@ tabs:
       - nightly
   test_play_mute_unmute_tabs_via_toggle:
     comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2056387
-    result: unstable
+    result:
+      linux: unstable
+      mac: unstable
+      win: pass
     splits:
       - functional2
       - exclude_xvfb
@@ -2529,6 +2539,10 @@ tabs:
     result: pass
     splits:
       - functional2
+  test_split_view_context_menu_two_selected_tabs:
+    result: pass
+    splits:
+      - smoke
   test_split_view_grouped_and_ungrouped_tabs:
     result: pass
     splits:

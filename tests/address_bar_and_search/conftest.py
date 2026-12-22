@@ -67,7 +67,7 @@ def google_search_codes(driver, sys_platform):
                 "new_tab_searchbox": f"{os_name}-firefox-ntp-re",
             }
         code = "firefox-b-1-d" if region == "US" else "firefox-b-d"
-        return {"address_bar": code, "context_menu": code}
+        return {"address_bar": code, "context_menu": code, "new_tab_searchbox": code}
 
     return codes
 

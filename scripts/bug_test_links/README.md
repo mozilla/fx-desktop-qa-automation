@@ -144,4 +144,4 @@ severity scale. The `weights` workflow input overrides the weights for one run.
 | `testrail_executions` | Valid TestRail result | Any status but Untested, Blocked, Retest or Skipped |
 | `bug_test_links_state` | Last load (one row) | `since_date`, `loaded_at` (the next cutoff), `mode` |
 | `desktop_bugs_with_tests` | Link, joined to its bug | View, recreated on every load |
-| `test_yield` | Scored test | Raw counts, U/F/S/R, `yield_score`, ranks, weights used; replaced on every run |
+| `test_yield` | Scored test | TestRail case ID and title, raw counts, U/F/S/R, `yield_score`, ranks, weights used; replaced on every run |
