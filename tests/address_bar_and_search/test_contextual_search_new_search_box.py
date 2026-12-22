@@ -43,7 +43,6 @@ def test_contextual_search_new_search_box(driver: Firefox):
 
     # Switch to web content context
     with driver.context(driver.CONTEXT_CONTENT):
-
         # 2. Wait until the desired web page is ready
         assert wait.until(
             lambda d: d.execute_script("return document.readyState") == "complete"
