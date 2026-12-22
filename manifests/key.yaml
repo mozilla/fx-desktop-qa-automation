@@ -45,6 +45,10 @@ address_bar_and_search:
       win: unstable
     splits:
       - functional1
+  test_contextual_search_new_search_box:
+    result: pass
+    splits:
+      -functional1
   test_copied_url_contains_https:
     result: covered-in-tree
     splits: []
