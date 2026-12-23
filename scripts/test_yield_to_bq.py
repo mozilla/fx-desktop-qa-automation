@@ -215,7 +215,13 @@ def score(
     # A bug linked to several tests counts in full for each of them.
     automated = automated or {}
     tests = defaultdict(
-        lambda: {"bugs": set(), "results": set(), "result_bugs": set(), "case_id": None}
+        lambda: {
+            "bugs": set(),
+            "results": set(),
+            "result_bugs": set(),
+            "case_id": None,
+            "case_title": None,
+        }
     )
     for link in links:
         case_id = link.get("case_id")
@@ -230,6 +236,7 @@ def score(
             test["results"].add(link["result_id"])
             test["result_bugs"].add(link["bug_id"])
         test["case_id"] = test["case_id"] or link.get("case_id")
+        test["case_title"] = test["case_title"] or link.get("case_title")
 
     raw = {}
     for key, test in tests.items():
@@ -276,6 +283,7 @@ def score(
                 "source": key[0],
                 "test_key": key[1],
                 "case_id": tests[key]["case_id"],
+                "case_title": tests[key]["case_title"],
                 "bugs_found": len(tests[key]["bugs"]),
                 **values,
                 **{f"{name.lower()}_score": part for name, part in parts.items()},
@@ -306,6 +314,7 @@ def schema():
         field("source", "STRING", "REQUIRED"),
         field("test_key", "STRING", "REQUIRED"),
         field("case_id", "INT64"),
+        field("case_title", "STRING"),
         field("bugs_found", "INT64", "REQUIRED"),
         field("detections", "INT64"),
         field("executions", "INT64"),
