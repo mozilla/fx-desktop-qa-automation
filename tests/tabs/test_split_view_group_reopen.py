@@ -28,7 +28,7 @@ def test_split_view_group_reopen(
     sys_platform: str,
 ):
     """
-    C3903452 -  Verify that Splitviews are restored when reopening groups
+    C3903452 - Verify that Split Views are restored when reopening groups
     """
 
     # Instantiate objects
