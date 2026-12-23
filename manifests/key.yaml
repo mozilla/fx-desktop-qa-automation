@@ -2532,6 +2532,10 @@ tabs:
     result: pass
     splits:
       - smoke
+  test_split_view_group_reopen:
+    result: pass
+    splits:
+      - functional2
   test_split_view_grouped_and_ungrouped_tabs:
     result: pass
     splits:
