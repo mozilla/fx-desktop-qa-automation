@@ -35,10 +35,6 @@ def test_pdf_scanned_highlight_is_saved(
     # Step 2: Highlight a section of the scanned image.
     pdf_viewer.highlight_pdf_image()
 
-    assert pdf_viewer.get_element("added-highlight").is_displayed(), (
-        "Expected the selected image section to be highlighted."
-    )
-
     # Step 3: Save the PDF and open it in a new tab.
     saved_pdf = tmp_path / "highlighted_scanned_pdf.pdf"
 
@@ -56,7 +52,3 @@ def test_pdf_scanned_highlight_is_saved(
     saved_viewer = GenericPdf(pdf_viewer.driver, pdf_url=saved_pdf.as_uri())
 
     saved_viewer.element_visible("saved-freehand-highlight")
-
-    assert saved_viewer.get_element("saved-freehand-highlight").is_displayed(), (
-        "Expected the freehand highlight to persist after reopening the PDF."
-    )

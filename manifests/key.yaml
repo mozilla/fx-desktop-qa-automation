@@ -1276,7 +1276,7 @@ pdf_viewer:
   test_pdf_scanned_highlight_is_saved:
     result: pass
     splits:
-      - functional1
+      - smoke
   test_pdf_sidebar_resize_maximized:
     result: pass
     splits:
