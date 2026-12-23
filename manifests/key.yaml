@@ -1209,6 +1209,10 @@ pdf_viewer:
     result: pass
     splits:
       - functional1
+  test_pdf_find_after_page_reorder_and_delete:
+    result: pass
+    splits:
+      - functional1
   test_pdf_global_save_changes:
     result: pass
     splits:
