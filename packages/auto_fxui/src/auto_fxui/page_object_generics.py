@@ -591,6 +591,26 @@ class GenericPdf(BasePage):
         self.element_visible("added-highlight")
         return self
 
+    def highlight_pdf_image(
+        self,
+        page_number: str = "1",
+        x_offset: int = -80,
+        y_offset: int = 0,
+        drag_distance: int = 120,
+    ) -> BasePage:
+        """Highlight a section of a scanned PDF page."""
+        self.select_editor_tool("toolbar-highlight")
+        page = self.get_element("pdf-page", labels=[page_number])
+        (
+            self.actions.move_to_element_with_offset(page, x_offset, y_offset)
+            .click_and_hold()
+            .move_by_offset(drag_distance, 0)
+            .release()
+            .perform()
+        )
+        self.element_visible("added-highlight")
+        return self
+
     def add_comment_to_selected_highlight(self, comment: str) -> BasePage:
         """Add a comment to the selected PDF highlight."""
         self.element_visible("highlight-comment-button")
