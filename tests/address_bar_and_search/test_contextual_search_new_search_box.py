@@ -1,25 +1,13 @@
 import pytest
-from auto_fxui.browser_object_navigation import Navigation
-from selenium.common.exceptions import TimeoutException
-from selenium.webdriver import ActionChains, Firefox, Keys
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver import Firefox
+from selenium.webdriver.common.keys import Keys
 
-# Test configuration
+from modules.browser_object import Navigation
+
 DESIRED_SITE = "https://www.ecosia.org"
-SEARCH_QUERY = "test123"
-PAGE_LOAD_TIMEOUT = 15
-MODAL_TIMEOUT = 3
-MAX_TAB_PRESSES = 8
-
-# Locators (update here if Ecosia's DOM changes)
-SEARCH_BOX_LOCATOR = (By.CSS_SELECTOR, "textarea[name='q']")
-CLOSE_MODAL_BTN_LOCATOR = (
-    By.CSS_SELECTOR,
-    "[data-test-id='app-promo-modal'] button[aria-label*='Close' i], "
-    "[role='dialog'] button[aria-label*='Close' i]",
-)
+SEARCH_ENGINE = "Ecosia"
+TYPED_TEXT = "ecosia"
+DOMAIN = "ecosia.org"
 
 
 @pytest.fixture()
@@ -27,65 +15,43 @@ def test_case():
     return "3897532"
 
 
+@pytest.fixture()
+def add_to_prefs_list():
+    return [("browser.search.widget.new", True)]
+
+
 def test_contextual_search_new_search_box(driver: Firefox):
     """
-    C3897532 - Contextual search is functional from the new search box on a search engine page
+    C3897532 - Contextual search is functional from the new search box on a search engine page.
     """
-
-    # Instantiate objects
     nav = Navigation(driver)
-    wait = WebDriverWait(driver, timeout=PAGE_LOAD_TIMEOUT)
 
-    # 1. Navigate to www.ecosia.org
+    # Setup: add the new search bar to the toolbar.
+    nav.add_search_bar_via_customizable_ui()
+
+    # Step 1: Navigate to www.ecosia.org.
     nav.search(DESIRED_SITE)
+    nav.url_contains(DOMAIN)
     initial_handles = driver.window_handles
 
-    # Switch to web content context
-    with driver.context(driver.CONTEXT_CONTENT):
-        # 2. Wait until the desired web page is ready
-        assert wait.until(
-            lambda d: d.execute_script("return document.readyState") == "complete"
-        ), "Ecosia page did not finish loading"
+    # Step 2: Type the engine name in the new search box widget.
+    nav.type_in_search_bar(TYPED_TEXT)
+    nav.element_attribute_is("searchbar-input", "value", TYPED_TEXT)
+    nav.element_visible(
+        "searchbar-opensearch-contextual-search-button", labels=[SEARCH_ENGINE]
+    )
 
-        search_box = wait.until(EC.visibility_of_element_located(SEARCH_BOX_LOCATOR))
-        assert search_box.is_enabled(), "Search box is not enabled for input"
+    # Step 3: Tab to the "Search with Ecosia" button and activate it.
+    nav.perform_key_combo_chrome(Keys.TAB)
+    nav.element_visible(
+        "searchbar-opensearch-contextual-search-button-selected",
+        labels=[SEARCH_ENGINE],
+    )
+    nav.perform_key_combo_chrome(Keys.ENTER)
 
-        # 3. Check if the app modal is displayed, and if so, close it
-        try:
-            close_modal_btn = WebDriverWait(driver, timeout=MODAL_TIMEOUT).until(
-                EC.element_to_be_clickable(CLOSE_MODAL_BTN_LOCATOR)
-            )
-            close_modal_btn.click()
-            wait.until(EC.invisibility_of_element(close_modal_btn))
-        except TimeoutException:
-            pass
-
-        # 4. Focus on the search bar and type something
-        search_box.click()
-        search_box.send_keys(SEARCH_QUERY)
-
-        # 5. Press Tab to select the Search with Ecosia button and assert focus
-        # Use ActionChains so Tab passes through non-interactable elements (e.g., <audio-recorder>)
-        actions = ActionChains(driver)
-        active_element = search_box
-        for _ in range(MAX_TAB_PRESSES):
-            actions.send_keys(Keys.TAB).perform()
-            active_element = driver.switch_to.active_element
-            if active_element.get_attribute("type") == "submit":
-                break
-
-        assert active_element.get_attribute("type") == "submit", (
-            f"Expected submit button to be focused after Tab, got: "
-            f"{active_element.tag_name} (type={active_element.get_attribute('type')})"
-        )
-
-        # 6. Submit the search and assert it happened in the same tab
-        active_element.send_keys(Keys.ENTER)
-        wait.until(EC.url_contains("q="))
-
-        assert len(driver.window_handles) == len(initial_handles), (
-            "Search opened in a new tab instead of the same tab"
-        )
-        assert SEARCH_QUERY in driver.current_url, (
-            f"Expected search query '{SEARCH_QUERY}' in URL, got: {driver.current_url}"
-        )
+    # Step 4: Verify Ecosia search results loaded in the same tab.
+    nav.url_contains(f"{DOMAIN}/search")
+    nav.url_contains(TYPED_TEXT)
+    assert len(driver.window_handles) == len(initial_handles), (
+        "Search opened in a new tab instead of the same tab"
+    )
