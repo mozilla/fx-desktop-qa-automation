@@ -17,6 +17,8 @@ def test_web_extensions_ai_api_disabled_when_blocking(about_prefs: AboutPrefs):
     C3341331 - Web extensions AI API disabled when blocking
     """
     about_prefs.navigate_to_ai_controls()
+    if not about_prefs.has_extensions_ml_api():
+        pytest.skip("The WebExtensions ML API was removed in Firefox 164 (bug 2030520)")
 
     # Precondition: the WebExtensions ML API is enabled before we block, so the
     # transition below is meaningful (fails loudly here if the default changes).

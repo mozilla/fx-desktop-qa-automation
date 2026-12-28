@@ -2363,6 +2363,15 @@ class AboutPrefs(BasePage):
         cancel[0].click()
         return self
 
+    def has_extensions_ml_api(self) -> bool:
+        """Return whether this build still has the WebExtensions ML API and its extensions.ml.enabled pref."""
+        # Firefox 164 removed the API and its pref (bug 2030520); a missing pref has type 0, PREF_INVALID.
+        return bool(
+            self.driver.execute_script(
+                "return Services.prefs.getPrefType('extensions.ml.enabled') !== 0;"
+            )
+        )
+
     def get_extensions_ml_enabled(self) -> bool:
         """
         Read the extensions.ml.enabled pref, which the AI killswitch flips off
