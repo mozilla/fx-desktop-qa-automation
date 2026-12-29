@@ -164,6 +164,10 @@ address_bar_and_search:
     result: pass
     splits:
       - functional1
+  test_recent_searches_in_search_box:
+    result: pass
+    splits:
+      - functional1
   test_no_search_engine_suggestions_in_private_window:
     result: pass
     splits:
