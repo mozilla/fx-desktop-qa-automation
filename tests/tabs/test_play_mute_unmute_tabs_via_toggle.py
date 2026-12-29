@@ -35,7 +35,6 @@ def add_to_prefs_list():
     return [("network.cookie.cookieBehavior", "2")]
 
 
-# This test is unstable in Windows GHA for now
 @pytest.mark.audio
 def test_play_mute_unmute_tabs_via_toggle(
     driver: Firefox, sys_platform: str, local_doc_path
@@ -71,7 +70,8 @@ def test_play_mute_unmute_tabs_via_toggle(
     for i in [2, 3]:
         tabs.element_attribute_is(tabs.get_tab(i), "multiselected", "true")
 
-    tabs.element_attribute_is(tabs.get_tab(2), "activemedia-blocked", "true")
+    for i in [2, 3]:
+        tabs.expect_tab_sound_status(i, tabs.MEDIA_STATUS.AUTOPLAY_BLOCKED)
 
     for _ in range(2):
         # Click Play button
