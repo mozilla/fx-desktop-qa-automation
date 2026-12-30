@@ -9,7 +9,6 @@ from selenium.webdriver.common.keys import Keys
 
 SEARCH_TERM = "soccer"
 ENGINE_NAME = "Bing"
-EXPECTED_URL_PART = "bing.com/search"
 LOCAL_HTML = "basic_webpage.html"
 HEADER = (By.CSS_SELECTOR, ".header")
 
