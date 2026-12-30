@@ -15,7 +15,7 @@ HEADER = (By.CSS_SELECTOR, ".header")
 
 @pytest.fixture()
 def test_case():
-    return "C4720709"  # Replace with your TestRail case ID
+    return "C4720709"
 
 
 @pytest.fixture()
