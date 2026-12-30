@@ -34,7 +34,7 @@ def add_to_prefs_list():
 
 def test_pbm_default_search_engine_all_sap(driver: Firefox, local_page_url: str):
     """
-    C0000000 - The new default search engine for PBM is used for all SAP
+    C4720709 - The new default search engine for PBM is used for all SAP
     """
     # Instantiate objects
     nav = Navigation(driver)
