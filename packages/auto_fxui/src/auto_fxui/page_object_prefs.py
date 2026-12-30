@@ -123,6 +123,10 @@ class AboutPrefs(BasePage):
         """Returns the Dropdown region for search engine prefs"""
         return Dropdown(self, root=self.get_element("search-engine-dropdown-root"))
 
+    def private_search_engine_dropdown(self) -> Dropdown:
+        """Returns the Dropdown region for private default search engine prefs."""
+        return Dropdown(self, root=self.get_element("private-engine-dropdown-root"))
+
     def select_default_search_engine_by_key(self, option: str) -> BasePage:
         """Open the Default Search Engine dropdown directly and use keys to choose"""
         for i in range(self.OPTIONS_MAX):

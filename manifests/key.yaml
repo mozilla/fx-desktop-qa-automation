@@ -183,6 +183,10 @@ address_bar_and_search:
   test_paste_and_go_opens_correct_url:
     result: covered-in-tree
     splits: []
+  test_pbm_default_search_engine_all_sap:
+    result: pass
+    splits:
+      - ci
   test_refresh_firefox_dialog:
     result: covered-in-tree
     splits: []
