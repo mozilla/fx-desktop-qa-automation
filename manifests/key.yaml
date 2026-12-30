@@ -1071,13 +1071,9 @@ password_manager:
     splits:
       - functional1
   test_password_csv_correctness:
-    comment: https://bugzilla.mozilla.org/show_bug.cgi?id=1983843
-    result:
-      linux: unstable
-      mac: pass
-      win: pass
-    splits:
-      - functional1
+    comment: toolkit/components/passwordmgr/test/unit/test_module_LoginExport.js
+    result: covered-in-tree
+    splits: []
   test_password_csv_export:
     comment: https://bugzilla.mozilla.org/show_bug.cgi?id=1983843
     result:
@@ -1112,10 +1108,9 @@ password_manager:
     splits:
       - functional1
   test_primary_password_triggered_on_about_logins_access:
-    result: pass
-    splits:
-      - functional1
-      - nightly
+    comment: browser/components/aboutlogins/tests/browser/browser_primaryPassword.js
+    result: covered-in-tree
+    splits: []
   test_private_browsing_dismiss_doorhanger_credentials:
     result: covered-in-tree
     splits: []
@@ -1123,13 +1118,9 @@ password_manager:
     result: covered-in-tree
     splits: []
   test_saved_hyperlink_redirects_to_corresponding_page:
-    comment: https://bugzilla.mozilla.org/show_bug.cgi?id=2064104
-    result:
-      linux: pass
-      mac: pass
-      win: unstable
-    splits:
-      - functional1
+    comment: browser/components/aboutlogins/tests/browser/browser_openSite.js
+    result: covered-in-tree
+    splits: []
   test_taobao_password_management:
     result: pass
     splits:
