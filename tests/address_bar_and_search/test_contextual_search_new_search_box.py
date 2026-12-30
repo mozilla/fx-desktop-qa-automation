@@ -2,11 +2,11 @@ import pytest
 from selenium.webdriver import Firefox
 from selenium.webdriver.common.keys import Keys
 
-from modules.browser_object import Navigation
+from auto_fxui.browser_object import Navigation
 
 DESIRED_SITE = "https://www.ecosia.org"
 SEARCH_ENGINE = "Ecosia"
-TYPED_TEXT = "ecosia"
+TYPED_TEXT = "test123"
 DOMAIN = "ecosia.org"
 
 
