@@ -1158,6 +1158,11 @@
       "doNotCache"
     ]
   },
+  "searchbar-input-legacy": {
+    "selectorData": "#searchbar .searchbar-textbox",
+    "strategy": "css",
+    "groups": ["doNotCache"]
+  },
   "searchbar-go-button": {
     "selectorData": "#searchbar-new .urlbar-go-button",
     "strategy": "css",
@@ -1168,6 +1173,21 @@
       "description": "Go arrow in the new search bar",
       "location": "Searchbar"
     }
+  },
+  "searchbar-new-container": {
+    "selectorData": "#searchbar-new",
+    "strategy": "css",
+    "groups": ["doNotCache"]
+  },
+  "searchbar-suggestion-titles": {
+    "selectorData": "#searchbar-results div.urlbarView-row .urlbarView-title",
+    "strategy": "css",
+    "groups": ["doNotCache"]
+  },
+  "searchbar-history-suggestions": {
+    "selectorData": "#searchbar-results div.urlbarView-row:has(.urlbarView-favicon[src*='history.svg']) .urlbarView-title",
+    "strategy": "css",
+    "groups": ["doNotCache"]
   },
   "searchbar-suggestions": {
     "selectorData": "#searchbar-results div.urlbarView-row",

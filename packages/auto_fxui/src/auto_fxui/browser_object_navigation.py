@@ -16,6 +16,7 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.remote.webelement import WebElement
 from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.ui import WebDriverWait
 
 from .browser_object_context_menu import ContextMenu
 from .browser_object_panel_ui import PanelUi
@@ -349,19 +350,107 @@ class Navigation(BasePage):
 
     @BasePage.context_chrome
     def search_bar_search(self, term: str) -> BasePage:
-        """
-        Search using the *Old* Search Bar. Returns self.
+        """Search using either the new or legacy toolbar Search Bar.
 
-        Attributes
+        Parameters
         ----------
-
         term : str
-            The search term
+            The search term.
         """
-        self.search_bar = self.get_element("searchbar-input")
-        self.search_bar.click()
-        self.search_bar.send_keys(term + Keys.ENTER)
+        if self.get_elements("searchbar-new-container"):
+            input_component = "searchbar-input"
+        else:
+            input_component = "searchbar-input-legacy"
+
+        search_input = self.get_element(input_component)
+        search_input.click()
+        search_input.clear()
+        search_input.send_keys(term + Keys.ENTER)
         return self
+
+    @BasePage.context_chrome
+    def get_searchbar_suggestion_titles(self) -> list[str]:
+        """Return titles of search bar suggestions."""
+        elements = self.get_elements("searchbar-suggestion-titles")
+        return [
+            (el.text or el.get_attribute("textContent") or "").strip()
+            for el in elements
+        ]
+
+    @BasePage.context_chrome
+    def get_searchbar_history_suggestion_titles(self) -> list[str]:
+        """Return titles of search bar suggestions that have the history icon."""
+        elements = self.get_elements("searchbar-history-suggestions")
+        return [
+            (el.text or el.get_attribute("textContent") or "").strip()
+            for el in elements
+        ]
+
+    def _wait_for_searchbar_terms(
+        self,
+        getter,
+        expected_terms: list[str],
+        description: str,
+        timeout: int = 15,
+    ) -> list[str]:
+        def _condition(_):
+            try:
+                values = getter()
+            except StaleElementReferenceException:
+                return False
+
+            if values and all(
+                any(term in value for value in values) for term in expected_terms
+            ):
+                return values
+
+            return False
+
+        try:
+            return WebDriverWait(self.driver, timeout).until(_condition)
+        except TimeoutException:
+            try:
+                values = getter()
+            except StaleElementReferenceException:
+                values = []
+
+            missing = [
+                term
+                for term in expected_terms
+                if not any(term in value for value in values)
+            ]
+
+            raise TimeoutException(
+                f"Not all expected {description} were found. "
+                f"Missing: {missing}. "
+                f"Found: {values}"
+            ) from None
+
+    def expect_searchbar_suggestion_titles(
+        self,
+        expected_terms: list[str],
+        timeout: int = 15,
+    ) -> list[str]:
+        """Wait until all expected terms appear in search bar suggestion titles."""
+        return self._wait_for_searchbar_terms(
+            self.get_searchbar_suggestion_titles,
+            expected_terms,
+            "suggestion titles",
+            timeout,
+        )
+
+    def expect_searchbar_history_suggestion_titles(
+        self,
+        expected_terms: list[str],
+        timeout: int = 15,
+    ) -> list[str]:
+        """Wait until all expected terms appear in search bar history suggestions."""
+        return self._wait_for_searchbar_terms(
+            self.get_searchbar_history_suggestion_titles,
+            expected_terms,
+            "history suggestions",
+            timeout,
+        )
 
     @BasePage.context_chrome
     def search_bar_select_suggestion(self, term: str) -> BasePage:
