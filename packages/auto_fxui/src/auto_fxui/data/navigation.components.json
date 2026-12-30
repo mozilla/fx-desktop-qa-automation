@@ -1242,6 +1242,28 @@
       "location": "Searchbar results"
     }
   },
+  "searchbar-opensearch-contextual-search-button": {
+    "selectorData": "#searchbar-results .urlbarView-action-btn[data-action='contextual-search']:has(.urlbarView-action-btn-label[data-l10n-args*='\"{engine}\"'])",
+    "strategy": "css",
+    "groups": [
+      "doNotCache"
+    ],
+    "comment": {
+      "description": "'Search with <engine>' OpenSearch contextual button shown when on a search engine page",
+      "location": "Searchbar results"
+    }
+  },
+  "searchbar-opensearch-contextual-search-button-selected": {
+    "selectorData": "#searchbar-results .urlbarView-action-btn[data-action='contextual-search'][selected]:has(.urlbarView-action-btn-label[data-l10n-args*='\"{engine}\"'])",
+    "strategy": "css",
+    "groups": [
+      "doNotCache"
+    ],
+    "comment": {
+      "description": "'Search with <engine>' OpenSearch contextual button when selected with Tab",
+      "location": "Searchbar results"
+    }
+  },
   "search-mode-chicklet": {
     "selectorData": "span.searchmode-switcher-title",
     "strategy": "css",
