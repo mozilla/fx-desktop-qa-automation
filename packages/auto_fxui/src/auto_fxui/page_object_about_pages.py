@@ -4,6 +4,7 @@ import os
 from time import sleep, time
 from typing import Optional
 
+from jsonpath_ng import parse
 from pypom import Page
 from selenium.common.exceptions import (
     StaleElementReferenceException,
@@ -19,7 +20,7 @@ from selenium.webdriver.support.select import Select
 from selenium.webdriver.support.wait import WebDriverWait
 
 from .page_base import BasePage
-from .util import BrowserActions
+from .util import BrowserActions, Utilities
 
 
 class AboutCache(BasePage):
@@ -665,6 +666,27 @@ class AboutTelemetry(BasePage):
         )
 
         return self
+
+    def get_searchbar_ping_value(self, provider: str) -> Optional[int]:
+        """Get the searchbar ping value for the specified provider."""
+        json_data = Utilities().decode_url(self.driver)
+
+        if not isinstance(json_data, dict) or not json_data:
+            return None
+
+        matches = parse('$..["browser.search.content.searchbar"]').find(json_data)
+
+        for match in matches:
+            data = match.value
+
+            if not isinstance(data, dict):
+                continue
+
+            for key, value in data.items():
+                if key.startswith(f"{provider.lower()}:tagged:"):
+                    return value
+
+        return None
 
     def search_telemetry(self, term: str) -> "AboutTelemetry":
         search_box = self.get_element("search")
