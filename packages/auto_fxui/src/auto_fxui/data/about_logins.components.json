@@ -161,6 +161,18 @@
       "location": "Left side of the about:logins page"
     }
   },
+  "login-list-item-by-username": {
+    "selectorData": ".list-item[username='{username}']",
+    "strategy": "css",
+    "shadowParent": "login-list",
+    "groups": [
+      "doNotCache"
+    ],
+    "comment": {
+      "description": "The saved login with the given username; has the breached or vulnerable class once Firefox checks it",
+      "location": "Left side of the about:logins page"
+    }
+  },
   "menu-button": {
     "selectorData": "menu-button",
     "strategy": "css",
@@ -302,6 +314,90 @@
     "comment": {
       "description": "Password hidden state",
       "location": "Inside about:logins page, next to the password field"
+    }
+  },
+  "vulnerable-password-alert": {
+    "selectorData": "login-vulnerable-password-alert",
+    "strategy": "css",
+    "shadowParent": "login-item",
+    "groups": [
+      "doNotCache"
+    ],
+    "comment": {
+      "description": "Vulnerable Password banner, hidden unless the selected login is vulnerable (is a shadow parent)",
+      "location": "Top of the selected login's details"
+    }
+  },
+  "vulnerable-alert-box": {
+    "selectorData": "login-alert",
+    "strategy": "css",
+    "shadowParent": "vulnerable-password-alert",
+    "groups": [
+      "doNotCache"
+    ],
+    "comment": {
+      "description": "Box that draws the banner's icon and title (is a shadow parent)",
+      "location": "Vulnerable Password banner"
+    }
+  },
+  "vulnerable-alert-icon": {
+    "selectorData": "img",
+    "strategy": "css",
+    "shadowParent": "vulnerable-alert-box",
+    "groups": [
+      "doNotCache"
+    ],
+    "comment": {
+      "description": "Key icon",
+      "location": "Top left of the Vulnerable Password banner"
+    }
+  },
+  "vulnerable-alert-title": {
+    "selectorData": "[data-l10n-id='about-logins-vulnerable-alert-title']",
+    "strategy": "css",
+    "shadowParent": "vulnerable-alert-box",
+    "groups": [
+      "doNotCache"
+    ],
+    "comment": {
+      "description": "Vulnerable Password title",
+      "location": "Next to the key icon in the Vulnerable Password banner"
+    }
+  },
+  "vulnerable-alert-learn-more": {
+    "selectorData": "a.alert-learn-more-link",
+    "strategy": "css",
+    "shadowParent": "vulnerable-password-alert",
+    "groups": [
+      "doNotCache"
+    ],
+    "comment": {
+      "description": "Learn more link",
+      "location": "Top right of the Vulnerable Password banner"
+    }
+  },
+  "vulnerable-alert-text": {
+    "selectorData": "span.alert-text",
+    "strategy": "css",
+    "shadowParent": "vulnerable-password-alert",
+    "groups": [
+      "doNotCache"
+    ],
+    "comment": {
+      "description": "Message saying the password was used on a breached account",
+      "location": "Body of the Vulnerable Password banner"
+    }
+  },
+  "vulnerable-alert-link": {
+    "selectorData": "a.alert-link",
+    "strategy": "css",
+    "shadowParent": "vulnerable-password-alert",
+    "groups": [
+      "doNotCache"
+    ],
+    "comment": {
+      "description": "Go to <site> link",
+      "location": "Body of the Vulnerable Password banner"
     }
   }
 }
