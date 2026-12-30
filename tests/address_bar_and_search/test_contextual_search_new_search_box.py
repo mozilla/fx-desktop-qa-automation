@@ -1,7 +1,7 @@
 import pytest
+from auto_fxui.browser_object import Navigation
 from selenium.webdriver import Firefox
 from selenium.webdriver.common.keys import Keys
-from auto_fxui.browser_object import Navigation
 
 DESIRED_SITE = "https://www.ecosia.org"
 SEARCH_ENGINE = "Ecosia"
