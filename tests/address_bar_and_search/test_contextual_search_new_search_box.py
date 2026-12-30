@@ -22,7 +22,7 @@ def add_to_prefs_list():
 
 def test_contextual_search_new_search_box(driver: Firefox):
     """
-    C3897532 - Contextual search is functional from the new search box on a search engine page.
+    C3897532 - Contextual search is functional from the new search box on a search engine page(Ecosia).
     """
     nav = Navigation(driver)
 
