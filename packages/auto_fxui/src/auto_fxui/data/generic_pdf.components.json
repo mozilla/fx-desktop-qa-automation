@@ -418,6 +418,17 @@
       "location": "The annotation layer of a page in a reopened pdf document"
     }
   },
+  "saved-free-highlight": {
+    "selectorData": ".annotationLayer .inkAnnotation",
+    "strategy": "css",
+    "groups": [
+      "doNotCache"
+    ],
+    "comment": {
+      "description": "A freehand highlight loaded from the PDF file; pdf.js saves these as ink annotations, as it does drawings",
+      "location": "The annotation layer of a page in a reopened pdf document"
+    }
+  },
   "saved-text": {
     "selectorData": ".annotationLayer .freeTextAnnotation",
     "strategy": "css",

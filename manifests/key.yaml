@@ -1217,6 +1217,10 @@ pdf_viewer:
     result: pass
     splits:
       - functional1
+  test_pdf_highlight_freehand_text_and_image:
+    result: pass
+    splits:
+      - functional1
   test_pdf_input_numbers:
     result: pass
     splits:
