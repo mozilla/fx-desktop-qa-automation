@@ -574,6 +574,54 @@ class GenericPdf(BasePage):
         self.element_attribute_contains(tool, "class", "toggled")
         return self
 
+    def highlight_pdf_region(
+        self,
+        start: tuple[float, float],
+        end: tuple[float, float],
+        page_number: str = "1",
+    ) -> BasePage:
+        """Freehand-highlight a line between two points given as fractions of the page."""
+        page = self.get_element("pdf-page", labels=[page_number])
+        if "toggled" not in self.get_element("toolbar-highlight").get_attribute(
+            "class"
+        ):
+            self.select_editor_tool("toolbar-highlight")
+
+        # Center the start point so the toolbar and its popup don't cover it.
+        self.driver.execute_script(
+            """
+            const [page, x, y] = arguments;
+            const viewer = document.getElementById("viewerContainer");
+            const pageRect = page.getBoundingClientRect();
+            const viewerRect = viewer.getBoundingClientRect();
+            viewer.scrollBy(
+                pageRect.left + x * pageRect.width - viewerRect.left - viewerRect.width / 2,
+                pageRect.top + y * pageRect.height - viewerRect.top - viewerRect.height / 2
+            );
+            """,
+            page,
+            *start,
+        )
+        rect = self.get_element_rect(page)
+        (start_x, start_y), (end_x, end_y) = (
+            (
+                round(rect["x"] + x * rect["width"]),
+                round(rect["y"] + y * rect["height"]),
+            )
+            for x, y in (start, end)
+        )
+        highlight_count = len(self.get_elements("added-highlight"))
+        # Viewport coordinates, since element offsets shift with the page's visible part.
+        actions = self.actions
+        actions.w3c_actions.pointer_action.move_to_location(start_x, start_y)
+        actions.click_and_hold().move_by_offset(
+            end_x - start_x, end_y - start_y
+        ).release().perform()
+        self.expect(
+            lambda _: len(self.get_elements("added-highlight")) == highlight_count + 1
+        )
+        return self
+
     def highlight_pdf_text(self, text: WebElement | None = None) -> BasePage:
         """Highlight the supplied text or the first rendered PDF text."""
         self.select_editor_tool("toolbar-highlight")
