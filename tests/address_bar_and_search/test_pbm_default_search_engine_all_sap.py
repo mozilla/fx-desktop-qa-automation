@@ -1,0 +1,76 @@
+from shutil import copyfile
+
+import pytest
+from auto_fxui.browser_object import ContextMenu, Navigation, PanelUi, TabBar
+from auto_fxui.page_object import AboutNewtab, AboutPrefs, GenericPage
+from selenium.webdriver import Firefox
+from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
+
+SEARCH_TERM = "soccer"
+ENGINE_NAME = "Bing"
+EXPECTED_DOMAIN = "bing.com"
+LOCAL_HTML = "basic_webpage.html"
+HEADER = (By.CSS_SELECTOR, ".header")
+
+
+@pytest.fixture()
+def test_case():
+    return "4720709"
+
+
+@pytest.fixture()
+def local_page_url(tmp_path):
+    copyfile(f"data/pages/{LOCAL_HTML}", tmp_path / LOCAL_HTML)
+    return f"file://{tmp_path / LOCAL_HTML}"
+
+
+@pytest.fixture()
+def add_to_prefs_list():
+    return [
+        ("browser.search.separatePrivateDefault.featureGate", True),
+        ("browser.search.separatePrivateDefault.ui.enabled", True),
+    ]
+
+
+def test_pbm_default_search_engine_all_sap(driver: Firefox, local_page_url: str):
+    """
+    C4720709 - The new default search engine for PBM is used for all SAP
+    """
+    # Instantiate objects
+    nav = Navigation(driver)
+    tabs = TabBar(driver)
+    panel_ui = PanelUi(driver)
+    context_menu = ContextMenu(driver)
+    about_prefs = AboutPrefs(driver, category="search")
+    newtab = AboutNewtab(driver)
+    page = GenericPage(driver, url=local_page_url)
+
+    about_prefs.open()
+
+    checkbox = about_prefs.get_element("separate-private-engine-checkbox")
+    if checkbox.get_attribute("checked") != "true":
+        checkbox.click()
+    about_prefs.private_search_engine_dropdown().select_option(ENGINE_NAME)
+
+    panel_ui.open_private_window()
+    tabs.switch_to_new_window()
+    nav.add_search_bar_via_customizable_ui()
+
+    nav.search_bar_search(SEARCH_TERM)
+    nav.verify_domain(EXPECTED_DOMAIN)
+
+    tabs.open_and_switch_to_new_tab()
+    newtab.element_clickable("newtab-searchbar-input")
+    search_input = newtab.get_element("newtab-searchbar-input")
+    search_input.send_keys(SEARCH_TERM + Keys.ENTER)
+    nav.verify_domain(EXPECTED_DOMAIN)
+
+    page.open()
+    page.triple_click(HEADER)
+    page.context_click(HEADER)
+    initial_tabs = len(driver.window_handles)
+    context_menu.click_and_hide_menu("context-menu-search-selected-text")
+    tabs.wait_for_num_tabs(initial_tabs + 1)
+    tabs.switch_to_new_tab()
+    nav.verify_domain(EXPECTED_DOMAIN)
