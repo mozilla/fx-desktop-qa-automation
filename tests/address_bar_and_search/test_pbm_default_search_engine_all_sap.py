@@ -45,31 +45,25 @@ def test_pbm_default_search_engine_all_sap(driver: Firefox, local_page_url: str)
     newtab = AboutNewtab(driver)
     page = GenericPage(driver, url=local_page_url)
 
-
     about_prefs.open()
-
 
     checkbox = about_prefs.get_element("separate-private-engine-checkbox")
     if checkbox.get_attribute("checked") != "true":
         checkbox.click()
     about_prefs.private_search_engine_dropdown().select_option(ENGINE_NAME)
 
-
     panel_ui.open_private_window()
     tabs.switch_to_new_window()
     nav.add_search_bar_via_customizable_ui()
 
-
     nav.search_bar_search(SEARCH_TERM)
     nav.verify_domain("bing.com")
-
 
     tabs.open_and_switch_to_new_tab()
     newtab.element_clickable("newtab-searchbar-input")
     search_input = newtab.get_element("newtab-searchbar-input")
     search_input.send_keys(SEARCH_TERM + Keys.ENTER)
     nav.verify_domain("bing.com")
-
 
     page.open()
     page.triple_click(HEADER)
