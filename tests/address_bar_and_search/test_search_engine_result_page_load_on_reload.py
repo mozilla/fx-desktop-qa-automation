@@ -1,13 +1,11 @@
 import pytest
 from auto_fxui.browser_object_navigation import Navigation
 from auto_fxui.page_object_about_pages import AboutTelemetry
-from auto_fxui.util import Utilities
+from auto_fxui.page_object_prefs import AboutPrefs
 from selenium.webdriver import Firefox
 
 TEXT = "Firefox"
-SEARCHBAR_PATH = (
-    '$..["browser.search.content.searchbar"].["google:tagged:firefox-b-1-d"]'
-)
+SEARCH_PROVIDER = "Google"
 
 
 @pytest.fixture()
@@ -20,10 +18,13 @@ def test_search_engine_result_page_load_on_reload(driver: Firefox):
     C3028909 - Search Engine Result Page loads as a result of a reload
     """
 
-    # Instantiate objects
+    prefs = AboutPrefs(driver, category="search")
+    prefs.open()
+    prefs.select_default_search_engine_by_key(SEARCH_PROVIDER)
+    prefs.wait_for_default_search_engine(SEARCH_PROVIDER)
+
     nav = Navigation(driver)
     telemetry = AboutTelemetry(driver)
-    utils = Utilities()
 
     # Go to "Customize Toolbar", drag Search bar to Toolbar and click Done
     nav.add_search_bar_to_toolbar()
@@ -38,6 +39,8 @@ def test_search_engine_result_page_load_on_reload(driver: Firefox):
     telemetry.open_raw_json_data()
 
     # Verify the ping
-    json_data = utils.decode_url(driver)
-    searchbar_ping = utils.assert_json_value(json_data, SEARCHBAR_PATH, 1)
-    assert searchbar_ping, f"Telemetry path not found: {SEARCHBAR_PATH}"
+    ping_value = telemetry.get_searchbar_ping_value(SEARCH_PROVIDER)
+    assert ping_value == 1, (
+        f"Expected searchbar ping for {SEARCH_PROVIDER} with value 1, "
+        f"got {ping_value!r}"
+    )
