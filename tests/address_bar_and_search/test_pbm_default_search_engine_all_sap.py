@@ -45,32 +45,32 @@ def test_pbm_default_search_engine_all_sap(driver: Firefox, local_page_url: str)
     newtab = AboutNewtab(driver)
     page = GenericPage(driver, url=local_page_url)
 
-    # 1. Launch Firefox and navigate to about:preferences#search
+
     about_prefs.open()
 
-    # 2. Set default search engine for private windows to Bing
+
     checkbox = about_prefs.get_element("separate-private-engine-checkbox")
     if checkbox.get_attribute("checked") != "true":
         checkbox.click()
     about_prefs.private_search_engine_dropdown().select_option(ENGINE_NAME)
 
-    # 3. Open a PB window and add the search bar
+
     panel_ui.open_private_window()
     tabs.switch_to_new_window()
     nav.add_search_bar_via_customizable_ui()
 
-    # 4. Perform a search in the PB window from the newly added search bar
+
     nav.search_bar_search(SEARCH_TERM)
     nav.verify_domain("bing.com")
 
-    # 5. Perform a search from the newtab searchbar
+
     tabs.open_and_switch_to_new_tab()
     newtab.element_clickable("newtab-searchbar-input")
     search_input = newtab.get_element("newtab-searchbar-input")
     search_input.send_keys(SEARCH_TERM + Keys.ENTER)
     nav.verify_domain("bing.com")
 
-    # 6. Perform a search from the context menu
+
     page.open()
     page.triple_click(HEADER)
     page.context_click(HEADER)
