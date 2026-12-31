@@ -9,13 +9,14 @@ from selenium.webdriver.common.keys import Keys
 
 SEARCH_TERM = "soccer"
 ENGINE_NAME = "Bing"
+EXPECTED_DOMAIN = "bing.com"
 LOCAL_HTML = "basic_webpage.html"
 HEADER = (By.CSS_SELECTOR, ".header")
 
 
 @pytest.fixture()
 def test_case():
-    return "C4720709"
+    return "4720709"
 
 
 @pytest.fixture()
@@ -57,13 +58,13 @@ def test_pbm_default_search_engine_all_sap(driver: Firefox, local_page_url: str)
     nav.add_search_bar_via_customizable_ui()
 
     nav.search_bar_search(SEARCH_TERM)
-    nav.verify_domain("bing.com")
+    nav.verify_domain(EXPECTED_DOMAIN)
 
     tabs.open_and_switch_to_new_tab()
     newtab.element_clickable("newtab-searchbar-input")
     search_input = newtab.get_element("newtab-searchbar-input")
     search_input.send_keys(SEARCH_TERM + Keys.ENTER)
-    nav.verify_domain("bing.com")
+    nav.verify_domain(EXPECTED_DOMAIN)
 
     page.open()
     page.triple_click(HEADER)
@@ -72,4 +73,4 @@ def test_pbm_default_search_engine_all_sap(driver: Firefox, local_page_url: str)
     context_menu.click_and_hide_menu("context-menu-search-selected-text")
     tabs.wait_for_num_tabs(initial_tabs + 1)
     tabs.switch_to_new_tab()
-    nav.verify_domain("bing.com")
+    nav.verify_domain(EXPECTED_DOMAIN)
