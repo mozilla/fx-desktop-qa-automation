@@ -65,10 +65,9 @@ def test_pbm_default_search_engine_all_sap(driver: Firefox, local_page_url: str)
 
     # 5. Perform a search from the newtab searchbar
     tabs.open_and_switch_to_new_tab()
-    newtab.element_clickable("incontent-search-container")
-    newtab.click_on("incontent-search-container")
-    nav.set_awesome_bar()
-    nav.type_in_awesome_bar(SEARCH_TERM + Keys.ENTER, reset=False)
+    newtab.element_clickable("newtab-searchbar-input")
+    search_input = newtab.get_element("newtab-searchbar-input")
+    search_input.send_keys(SEARCH_TERM + Keys.ENTER)
     nav.verify_domain("bing.com")
 
     # 6. Perform a search from the context menu
