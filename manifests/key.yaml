@@ -186,7 +186,7 @@ address_bar_and_search:
   test_pbm_default_search_engine_all_sap:
     result: pass
     splits:
-      - ci
+      - functional1
   test_refresh_firefox_dialog:
     result: covered-in-tree
     splits: []
